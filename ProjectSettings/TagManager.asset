@@ -3,7 +3,11 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 2
-  tags: []
+  tags:
+  - Enemy
+  - Pickup
+  - Hazard
+  - Exit
   layers:
   - Default
   - TransparentFX
@@ -11,11 +15,11 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Player
+  - Enemy
+  - PlayerBullet
+  - EnemyBullet
+  - Wall
   - 
   - 
   - 
@@ -40,4 +44,19 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Background
+    uniqueID: 310501
+    locked: 0
+  - name: Ground
+    uniqueID: 310538
+    locked: 0
+  - name: Objects
+    uniqueID: 310575
+    locked: 0
+  - name: Characters
+    uniqueID: 310612
+    locked: 0
+  - name: Effects
+    uniqueID: 310649
     locked: 0
