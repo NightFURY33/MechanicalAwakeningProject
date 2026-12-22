@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".035" stroke-width="1"/></pattern>
+    <pattern id="brick" width="36" height="22" patternUnits="userSpaceOnUse"><path d="M0 0H36M0 11H36M18 0V11M0 11V22M36 11V22" fill="none" stroke="#8a6672" stroke-opacity=".4" stroke-width="2"/></pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1200" height="780" fill="#171b25"/>
+  <rect width="1200" height="780" fill="url(#grid)"/>
+  <text x="42" y="52" fill="#f4efe4" font-family="Microsoft YaHei, sans-serif" font-size="30" font-weight="700">关卡 2 · 购物街</text>
+  <text x="44" y="82" fill="#aab4c2" font-family="Microsoft YaHei, sans-serif" font-size="15">俯视布局草图 · 窄街、补给、路障与一次性伏击</text>
+  <!-- playable street ribbon -->
+  <path d="M90 590 L320 590 L320 480 L500 480 L500 355 L700 355 L700 255 L1015 255" fill="none" stroke="#555b63" stroke-width="150" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M90 590 L320 590 L320 480 L500 480 L500 355 L700 355 L700 255 L1015 255" fill="none" stroke="#696d70" stroke-width="2" stroke-dasharray="15 13" stroke-linecap="round"/>
+  <!-- buildings -->
+  <g filter="url(#shadow)">
+    <rect x="75" y="145" width="205" height="345" rx="8" fill="#303943" stroke="#53606d" stroke-width="3"/><rect x="75" y="145" width="205" height="345" rx="8" fill="url(#brick)" opacity=".6"/>
+    <rect x="350" y="135" width="125" height="235" rx="8" fill="#303943" stroke="#53606d" stroke-width="3"/><rect x="350" y="135" width="125" height="235" rx="8" fill="url(#brick)" opacity=".6"/>
+    <rect x="525" y="120" width="140" height="165" rx="8" fill="#303943" stroke="#53606d" stroke-width="3"/><rect x="525" y="120" width="140" height="165" rx="8" fill="url(#brick)" opacity=".6"/>
+    <rect x="760" y="120" width="320" height="95" rx="8" fill="#303943" stroke="#53606d" stroke-width="3"/><rect x="760" y="120" width="320" height="95" rx="8" fill="url(#brick)" opacity=".6"/>
+    <rect x="800" y="305" width="280" height="320" rx="8" fill="#303943" stroke="#53606d" stroke-width="3"/><rect x="800" y="305" width="280" height="320" rx="8" fill="url(#brick)" opacity=".6"/>
+    <rect x="375" y="545" width="300" height="110" rx="8" fill="#303943" stroke="#53606d" stroke-width="3"/><rect x="375" y="545" width="300" height="110" rx="8" fill="url(#brick)" opacity=".6"/>
+  </g>
+  <!-- shop -->
+  <rect x="845" y="335" width="190" height="92" rx="7" fill="#253d42" stroke="#69d4bd" stroke-width="3"/>
+  <rect x="862" y="352" width="155" height="35" rx="4" fill="#e7bd61"/>
+  <text x="939" y="376" text-anchor="middle" fill="#252831" font-family="Microsoft YaHei, sans-serif" font-size="18" font-weight="700">补给商店</text>
+  <text x="939" y="410" text-anchor="middle" fill="#a8d8cd" font-family="Microsoft YaHei, sans-serif" font-size="13">弹药箱 · 修理包</text>
+  <!-- supplies -->
+  <g transform="translate(760 310)"><rect width="30" height="26" rx="4" fill="#d5a94d" stroke="#f5dc8d" stroke-width="2"/><path d="M5 7h20M5 13h20M5 19h20" stroke="#73552b" stroke-width="2"/><text x="15" y="47" text-anchor="middle" fill="#f3d47f" font-family="Microsoft YaHei, sans-serif" font-size="13">弹药</text></g>
+  <g transform="translate(755 438)"><rect width="28" height="27" rx="5" fill="#e8e4da" stroke="#fff" stroke-width="2"/><path d="M14 5v17M6 13h16" stroke="#d94d58" stroke-width="5"/><text x="14" y="48" text-anchor="middle" fill="#f2eeee" font-family="Microsoft YaHei, sans-serif" font-size="13">修理包</text></g>
+  <!-- barriers -->
+  <g fill="#d08b55" stroke="#633f35" stroke-width="3">
+    <path d="M255 542h70v20h-70zM266 562l-8 34M315 562l8 34"/><path d="M426 437h58v18h-58zM435 455l-8 26M476 455l8 26"/><path d="M640 315h74v20h-74zM650 335l-8 23M703 335l8 23"/>
+  </g>
+  <text x="286" y="530" text-anchor="middle" fill="#f4c091" font-family="Microsoft YaHei, sans-serif" font-size="13">路障</text>
+  <!-- player start -->
+  <circle cx="126" cy="590" r="23" fill="#63c8e8" stroke="#d9f5ff" stroke-width="3"/><path d="M126 577v26M113 590h26" stroke="#153746" stroke-width="3"/>
+  <text x="126" y="635" text-anchor="middle" fill="#9fe4f5" font-family="Microsoft YaHei, sans-serif" font-size="14" font-weight="700">入口 / 玩家</text>
+  <!-- ambush zone -->
+  <rect x="520" y="390" width="150" height="100" rx="18" fill="#d64955" fill-opacity=".13" stroke="#f06a72" stroke-width="3" stroke-dasharray="9 7"/>
+  <text x="595" y="412" text-anchor="middle" fill="#ff9ca1" font-family="Microsoft YaHei, sans-serif" font-size="15" font-weight="700">伏击触发区</text>
+  <g fill="#d95a61" stroke="#ffd5d5" stroke-width="2">
+    <path d="M555 447l11-19 11 19z"/><path d="M600 464l11-19 11 19z"/><path d="M635 438l11-19 11 19z"/>
+  </g>
+  <text x="595" y="482" text-anchor="middle" fill="#f1b4b7" font-family="Microsoft YaHei, sans-serif" font-size="12">快速敌人成群出现</text>
+  <!-- exit -->
+  <rect x="1015" y="222" width="48" height="66" rx="5" fill="#4f986d" stroke="#b7edc7" stroke-width="3"/>
+  <path d="M1025 232h27v46h-27z" fill="#28523b" stroke="#b7edc7" stroke-width="2"/><circle cx="1046" cy="255" r="2.5" fill="#ffe08a"/>
+  <text x="1038" y="307" text-anchor="middle" fill="#a9e4b9" font-family="Microsoft YaHei, sans-serif" font-size="14" font-weight="700">出口</text>
+  <!-- route arrows -->
+  <g fill="#f5e4a6" opacity=".92"><path d="M191 590l-13-8v16z"/><path d="M320 535l-8-13h16z"/><path d="M415 480l-13-8v16z"/><path d="M500 420l-8-13h16z"/><path d="M605 355l-13-8v16z"/><path d="M700 305l-8-13h16z"/><path d="M900 255l-13-8v16z"/></g>
+  <!-- legend -->
+  <rect x="54" y="685" width="1092" height="62" rx="10" fill="#222a35" stroke="#414d5a" stroke-width="2"/>
+  <text x="78" y="722" fill="#f4efe4" font-family="Microsoft YaHei, sans-serif" font-size="15" font-weight="700">图例</text>
+  <circle cx="150" cy="716" r="10" fill="#63c8e8"/><text x="168" y="722" fill="#d0d7df" font-family="Microsoft YaHei, sans-serif" font-size="14">玩家入口</text>
+  <rect x="275" y="706" width="20" height="20" rx="3" fill="#d5a94d"/><text x="305" y="722" fill="#d0d7df" font-family="Microsoft YaHei, sans-serif" font-size="14">弹药补给</text>
+  <rect x="410" y="706" width="20" height="20" rx="3" fill="#e8e4da"/><path d="M420 709v14m-7-7h14" stroke="#d94d58" stroke-width="3"/><text x="440" y="722" fill="#d0d7df" font-family="Microsoft YaHei, sans-serif" font-size="14">修理包</text>
+  <rect x="540" y="706" width="24" height="20" rx="4" fill="#d64955" fill-opacity=".3" stroke="#f06a72" stroke-dasharray="4 3"/><text x="575" y="722" fill="#d0d7df" font-family="Microsoft YaHei, sans-serif" font-size="14">伏击区域</text>
+  <path d="M700 725h35v-12h25" fill="none" stroke="#f5e4a6" stroke-width="3"/><path d="M760 713l-9-6v12z" fill="#f5e4a6"/><text x="770" y="722" fill="#d0d7df" font-family="Microsoft YaHei, sans-serif" font-size="14">推荐路线</text>
+  <rect x="900" y="706" width="24" height="20" fill="#d08b55" stroke="#633f35" stroke-width="2"/><text x="935" y="722" fill="#d0d7df" font-family="Microsoft YaHei, sans-serif" font-size="14">路障</text>
+  <text x="42" y="770" fill="#7f8995" font-family="Microsoft YaHei, sans-serif" font-size="12">布局概念图：用于关卡搭建参考，实际尺寸和敌人数请在试玩后调整。</text>
+</svg>
