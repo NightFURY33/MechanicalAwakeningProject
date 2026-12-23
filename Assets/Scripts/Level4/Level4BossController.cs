@@ -13,7 +13,9 @@ public class Level4BossController : MonoBehaviour
         Attacking,
         Recovering,
         Defeated,
-        Stopped
+        Stopped,
+        PhaseTransition,
+        Repositioning
     }
 
     [Header("References")]
@@ -46,6 +48,13 @@ public class Level4BossController : MonoBehaviour
     [SerializeField] private float phase2Warning = 1f;
     [SerializeField] private float phase2Cooldown = 1.2f;
 
+    [Header("Phase 2 Mobility - relative to initial boss position")]
+    [SerializeField] private bool enablePhase2Movement = true;
+    [SerializeField] private Vector2[] plazaOffsets = { Vector2.zero, new Vector2(-3f, 0f), new Vector2(3f, 0f) };
+    [Min(.1f)] [SerializeField] private float moveSpeed = 3.2f;
+    [Min(.1f)] [SerializeField] private float moveWarning = .65f;
+    [Min(1)] [SerializeField] private int attacksPerMove = 2;
+
     [Header("Visual Effects")]
     [SerializeField]
     private Color warningColor =
@@ -67,6 +76,11 @@ public class Level4BossController : MonoBehaviour
 
     private bool battleRunning;
     private int attackIndex;
+    private int phaseTwoAttacks;
+    private Vector2 home;
+    private Collider2D movementBody;
+    private LayerMask moveBlockers;
+    private Level4BattleFeedback feedback;
 
     private readonly List<Level4WarningMarker> activeMarkers =
         new List<Level4WarningMarker>();
@@ -74,11 +88,14 @@ public class Level4BossController : MonoBehaviour
     private void Awake()
     {
         BossHealth = GetComponent<Health>();
+        movementBody = GetComponent<Collider2D>();
+        home = transform.position;
+        moveBlockers = LayerMask.GetMask("Wall", "Player", "Enemy");
     }
 
     private void Start()
     {
-        // Èç¹ûÃ»ÓĞÍ¨¹ı Inspector Ö¸¶¨Íæ¼Ò£¬Ôò×Ô¶¯Ñ°ÕÒ
+        // å¦‚æœæ²¡æœ‰é€šè¿‡ Inspector æŒ‡å®šç©å®¶ï¼Œåˆ™è‡ªåŠ¨å¯»æ‰¾
         if (playerHealth == null)
         {
             GameObject player = GameObject.FindWithTag("Player");
@@ -87,11 +104,11 @@ public class Level4BossController : MonoBehaviour
                 playerHealth = player.GetComponent<Health>();
         }
 
-        // Èç¹ûÃ»ÓĞÊÖ¶¯ÉèÖÃ LayerMask£¬ÔòÊ¹ÓÃ¹«¹² Player Layer
+        // å¦‚æœæ²¡æœ‰æ‰‹åŠ¨è®¾ç½® LayerMaskï¼Œåˆ™ä½¿ç”¨å…¬å…± Player Layer
         if (playerLayer.value == 0)
             playerLayer = LayerMask.GetMask("Player");
 
-        // ¼ì²é±ØĞèÒıÓÃ
+        // æ£€æŸ¥å¿…éœ€å¼•ç”¨
         if (playerHealth == null ||
             circleWarning == null ||
             beamWarning == null ||
@@ -109,42 +126,73 @@ public class Level4BossController : MonoBehaviour
         BossHealth.Died += OnBossDied;
         playerHealth.Died += OnPlayerDied;
 
+        feedback = FindObjectOfType<Level4BattleFeedback>();
         battleRunning = true;
         IsPhaseTwo = false;
         attackIndex = 0;
+        phaseTwoAttacks = 0;
 
         SetState(BattleState.Waiting);
 
         StartCoroutine(AttackLoop());
     }
 
-    private void Update()
+    // A phase switch is handled only between attacks, so warnings never jump.
+    private bool ShouldEnterPhaseTwo()
     {
-        if (battleRunning)
-            CheckPhase();
+        return !IsPhaseTwo && !BossHealth.IsDead &&
+            (float)BossHealth.CurrentHealth / Mathf.Max(1, BossHealth.MaxHealth) <= phase2Threshold;
     }
 
-    // ==============================
-    // Phase Management
-    // ==============================
-
-    private void CheckPhase()
+    private IEnumerator EnterPhaseTwo()
     {
-        if (IsPhaseTwo || BossHealth.IsDead)
-            return;
+        IsPhaseTwo = true;
+        attackIndex = 0;
+        phaseTwoAttacks = 0;
+        SetState(BattleState.PhaseTransition);
+        PlaySound(phaseChangeSound);
+        if (feedback != null) feedback.PhaseShift(transform.position);
+        yield return new WaitForSeconds(1.15f);
+        if (battleRunning && enablePhase2Movement) yield return Reposition();
+    }
 
-        float healthRatio =
-            (float)BossHealth.CurrentHealth /
-            Mathf.Max(1, BossHealth.MaxHealth);
-
-        if (healthRatio <= phase2Threshold)
+    private IEnumerator Reposition()
+    {
+        if (movementBody == null || plazaOffsets == null || plazaOffsets.Length < 2) yield break;
+        Vector2 start = transform.position;
+        var candidates = new List<Vector2>();
+        foreach (Vector2 offset in plazaOffsets)
         {
-            IsPhaseTwo = true;
-
-            UpdateCoreColor();
-            PlaySound(phaseChangeSound);
-
-            Debug.Log("Boss entered Phase 2");
+            Vector2 candidate = home + offset;
+            if (Vector2.Distance(start, candidate) > .5f &&
+                Level4Motion.CanMove(movementBody, candidate, moveBlockers))
+                candidates.Add(candidate);
+        }
+        // Never force a move through a wall or an occupied plaza.
+        if (candidates.Count == 0) yield break;
+        Vector2 destination = candidates[Random.Range(0, candidates.Count)];
+        SetState(BattleState.Repositioning);
+        Level4WarningMarker destinationMarker = Instantiate(circleWarning);
+        float diameter = Mathf.Max(movementBody.bounds.size.x, movementBody.bounds.size.y) + .35f;
+        destinationMarker.Initialize(destination, Vector2.one * diameter, 0f, new Color(1f,.68f,.12f,.42f));
+        activeMarkers.Add(destinationMarker);
+        if (feedback != null) feedback.MovementCue(destination, diameter * .5f);
+        yield return new WaitForSeconds(Mathf.Max(.1f, moveWarning));
+        // The marker is an information cue, not a damaging attack.
+        ClearMarkers();
+        while (battleRunning && Vector2.Distance(transform.position, destination) > .025f)
+        {
+            if (Time.deltaTime <= 0f) { yield return null; continue; }
+            Vector2 next = Vector2.MoveTowards(transform.position, destination, Mathf.Max(.1f, moveSpeed) * Time.deltaTime);
+            if (!Level4Motion.CanMove(movementBody, next, moveBlockers)) break;
+            transform.position = new Vector3(next.x, next.y, transform.position.z);
+            Physics2D.SyncTransforms();
+            yield return null;
+        }
+        if (battleRunning)
+        {
+            SetState(BattleState.Recovering);
+            yield return new WaitForSeconds(.35f);
         }
     }
 
@@ -161,6 +209,8 @@ public class Level4BossController : MonoBehaviour
 
         if (CurrentState == BattleState.Recovering)
             bossCore.color = Color.white;
+        else if (CurrentState == BattleState.Repositioning)
+            bossCore.color = new Color(1f,.7f,.15f);
         else
             bossCore.color = IsPhaseTwo
                 ? phase2CoreColor
@@ -180,7 +230,9 @@ public class Level4BossController : MonoBehaviour
                !playerHealth.IsDead &&
                !BossHealth.IsDead)
         {
-            CheckPhase();
+            if (ShouldEnterPhaseTwo())
+                yield return EnterPhaseTwo();
+            if (!battleRunning) yield break;
 
             float warningTime = IsPhaseTwo
                 ? phase2Warning
@@ -188,7 +240,7 @@ public class Level4BossController : MonoBehaviour
 
             int attackCount = IsPhaseTwo ? 4 : 3;
 
-            switch (attackIndex % attackCount)
+            switch ((attackIndex + (IsPhaseTwo ? 3 : 0)) % attackCount)
             {
                 case 0:
                     yield return EnergyBlast(warningTime);
@@ -219,6 +271,15 @@ public class Level4BossController : MonoBehaviour
             yield return new WaitForSeconds(cooldown);
 
             attackIndex++;
+            if (IsPhaseTwo)
+            {
+                phaseTwoAttacks++;
+                if (enablePhase2Movement && phaseTwoAttacks >= Mathf.Max(1, attacksPerMove))
+                {
+                    phaseTwoAttacks = 0;
+                    yield return Reposition();
+                }
+            }
         }
     }
 
@@ -231,7 +292,7 @@ public class Level4BossController : MonoBehaviour
         if (playerHealth == null || playerHealth.IsDead)
             yield break;
 
-        // ±£´æÎ»ÖÃ£¬¶ø²»ÊÇÒ»Ö±¸ú×ÙÍæ¼Ò
+        // ä¿å­˜ä½ç½®ï¼Œè€Œä¸æ˜¯ä¸€ç›´è·Ÿè¸ªç©å®¶
         Vector2 targetPosition = playerHealth.transform.position;
 
         yield return CircleAttack(
@@ -272,6 +333,7 @@ public class Level4BossController : MonoBehaviour
         );
 
         PlaySound(warningSound);
+        if (feedback != null) feedback.AttackWarning(warningSound == null);
 
         yield return new WaitForSeconds(warningTime);
 
@@ -339,6 +401,7 @@ public class Level4BossController : MonoBehaviour
         );
 
         PlaySound(warningSound);
+        if (feedback != null) feedback.AttackWarning(warningSound == null);
 
         yield return new WaitForSeconds(warningTime);
 
@@ -362,7 +425,7 @@ public class Level4BossController : MonoBehaviour
             playerLayer
         );
 
-        // ¼´Ê¹Íæ¼ÒÎ»ÓÚÊ®×Ö½»²æ´¦£¬Ò²Ö»Ôì³ÉÒ»´ÎÉËº¦
+        // å³ä½¿ç©å®¶ä½äºåå­—äº¤å‰å¤„ï¼Œä¹Ÿåªé€ æˆä¸€æ¬¡ä¼¤å®³
         if (ContainsPlayer(horizontalHits) ||
             ContainsPlayer(verticalHits))
         {
@@ -436,6 +499,7 @@ public class Level4BossController : MonoBehaviour
         }
 
         PlaySound(impactSound);
+        if (feedback != null) feedback.Impact(impactSound == null);
     }
 
     private bool ContainsPlayer(Collider2D[] hits)
@@ -508,7 +572,9 @@ public class Level4BossController : MonoBehaviour
 
         StopBattle();
 
-        if (GameScreens.Instance != null)
+        if (feedback != null && feedback.isActiveAndEnabled)
+            feedback.BossDefeated(transform.position);
+        else if (GameScreens.Instance != null)
             GameScreens.Instance.ShowVictory();
         else
             Debug.LogWarning("GameScreens is missing.");
@@ -530,3 +596,4 @@ public class Level4BossController : MonoBehaviour
             playerHealth.Died -= OnPlayerDied;
     }
 }
+

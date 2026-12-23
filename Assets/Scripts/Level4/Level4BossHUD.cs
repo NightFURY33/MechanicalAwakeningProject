@@ -106,6 +106,14 @@ public class Level4BossHUD : MonoBehaviour
                     statusText.text = "CORE OVERHEATED";
                     break;
 
+                case Level4BossController.BattleState.PhaseTransition:
+                    statusText.text = "OVERDRIVE ACTIVATING";
+                    break;
+
+                case Level4BossController.BattleState.Repositioning:
+                    statusText.text = "REPOSITIONING";
+                    break;
+
                 case Level4BossController.BattleState.Defeated:
                     statusText.text = "DEFEATED";
                     break;
@@ -137,4 +145,5 @@ public class Level4BossHUD : MonoBehaviour
             bossHealth.Died -= OnBossDefeated;
     }
 }
+
 

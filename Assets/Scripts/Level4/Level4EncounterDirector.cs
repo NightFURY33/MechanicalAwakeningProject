@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -31,6 +32,14 @@ public class Level4EncounterDirector : MonoBehaviour
     [Min(5f)] public float maxSpawnDistance = 14f;
     [Min(.1f)] public float spawnClearance = .75f;
 
+    [Header("Combat feedback")]
+    public bool enableCameraShake = true;
+    [Range(0f,.25f)] public float shakeScale = .12f;
+    public bool enableGeneratedAudio = true;
+    [Range(0f,1f)] public float cueVolume = .42f;
+    [Min(.2f)] public float enemyArrivalWarning = .7f;
+    [Min(.2f)] public float signalToBossDelay = 1.25f;
+
     public LevelStage CurrentStage { get; private set; }
     public int KillCount { get; private set; }
     private Health bossHealth;
@@ -40,6 +49,9 @@ public class Level4EncounterDirector : MonoBehaviour
     private float nextSpawn, nextScout;
     private int spawnMask;
     private bool initialized;
+    private Level4BattleFeedback feedback;
+    private float bossArrivalTime;
+    private readonly HashSet<Transform> reservedSpawns = new HashSet<Transform>();
 
     private void Start()
     {
@@ -65,6 +77,13 @@ public class Level4EncounterDirector : MonoBehaviour
         playerHealth.Died += EndEncounter;
         bossHealth.Died += EndEncounter;
         CurrentStage = LevelStage.Clearing;
+        feedback = GetComponent<Level4BattleFeedback>();
+        if (feedback == null) feedback = gameObject.AddComponent<Level4BattleFeedback>();
+        feedback.enableCameraShake = enableCameraShake;
+        feedback.shakeScale = shakeScale;
+        feedback.enableGeneratedAudio = enableGeneratedAudio;
+        feedback.cueVolume = cueVolume;
+        feedback.Initialize(playerHealth);
         initialized = true;
         Physics2D.SyncTransforms();
         for (int i = 0; i < Mathf.Min(initialEnemies, clearingMaxEnemies); i++)
@@ -83,7 +102,8 @@ public class Level4EncounterDirector : MonoBehaviour
         if (CurrentStage == LevelStage.SignalReceived)
         {
             // Do not materialize a boss on top of the player.
-            if (Vector2.Distance(playerHealth.transform.position, bossObject.transform.position) > 2.2f)
+            if (Time.time >= bossArrivalTime &&
+                Vector2.Distance(playerHealth.transform.position, bossObject.transform.position) > 2.2f)
                 ActivateBoss();
         }
         if (CurrentStage != LevelStage.SignalReceived && Time.time >= nextSpawn)
@@ -97,7 +117,7 @@ public class Level4EncounterDirector : MonoBehaviour
                 cap = phaseTwo ? bossPhase2MaxEnemies : bossPhase1MaxEnemies;
                 interval = phaseTwo ? bossPhase2SpawnInterval : bossPhase1SpawnInterval;
             }
-            if (enemies.Count < cap) TrySpawnEnemy();
+            if (enemies.Count + reservedSpawns.Count < cap) TrySpawnEnemy();
             nextSpawn = Time.time + Mathf.Max(.2f, interval);
         }
         RefreshObjective();
@@ -112,7 +132,8 @@ public class Level4EncounterDirector : MonoBehaviour
         Physics2D.SyncTransforms();
         foreach (Transform point in enemySpawnPoints)
         {
-            if (point == null || Physics2D.OverlapCircle(point.position, spawnClearance, spawnMask) != null) continue;
+            if (point == null || reservedSpawns.Contains(point) ||
+                Physics2D.OverlapCircle(point.position, spawnClearance, spawnMask) != null) continue;
             Vector2 p = point.position;
             float distance = Vector2.Distance(p, playerPosition);
             if (distance < minSpawnDistance) continue;
@@ -124,7 +145,36 @@ public class Level4EncounterDirector : MonoBehaviour
         // Prefer a clear route: shared EnemyChase has no pathfinding.
         var candidates = visible.Count > 0 ? visible : (clear.Count > 0 ? clear : fallback);
         if (candidates.Count == 0) return;
-        Vector3 location = candidates[UnityEngine.Random.Range(0, candidates.Count)].position;
+        Transform selected = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+        reservedSpawns.Add(selected);
+        float wait = Mathf.Max(.2f, enemyArrivalWarning);
+        if (feedback != null) feedback.SpawnWarning(selected.position, wait);
+        StartCoroutine(SpawnAfterWarning(selected, wait));
+    }
+
+    private int ActiveEnemyCap()
+    {
+        switch (CurrentStage)
+        {
+            case LevelStage.Clearing: return clearingMaxEnemies;
+            case LevelStage.Scouting: return scoutingMaxEnemies;
+            case LevelStage.BossFight: return bossController.IsPhaseTwo ? bossPhase2MaxEnemies : bossPhase1MaxEnemies;
+            default: return 0;
+        }
+    }
+
+    private IEnumerator SpawnAfterWarning(Transform point, float wait)
+    {
+        yield return new WaitForSeconds(wait);
+        reservedSpawns.Remove(point);
+        if (point == null || playerHealth == null || playerHealth.IsDead || enemies.Count >= ActiveEnemyCap()) yield break;
+        Vector3 location = point.position;
+        Vector2 playerPosition = playerHealth.transform.position;
+        Physics2D.SyncTransforms();
+        // Cancel if the area became unsafe while the warning was displayed.
+        if (Vector2.Distance(location, playerPosition) < minSpawnDistance ||
+            Physics2D.OverlapCircle(location, spawnClearance, spawnMask) != null)
+            yield break;
         float fastChance = CurrentStage == LevelStage.BossFight ?
             (bossController.IsPhaseTwo ? .35f : .15f) : 0f;
         Health enemy = Instantiate(UnityEngine.Random.value < fastChance ? fastEnemyPrefab : chaserPrefab,
@@ -161,7 +211,7 @@ public class Level4EncounterDirector : MonoBehaviour
             return;
         }
         scout = Instantiate(scoutPrefab, scoutSpawnPoint.position, Quaternion.identity);
-        scout.Initialize(playerHealth, wallLayer);
+        scout.Initialize(playerHealth, wallLayer, feedback);
         scout.SignalSent += OnSignal;
         scout.ScoutHealth.Died += OnScoutDied;
     }
@@ -178,6 +228,8 @@ public class Level4EncounterDirector : MonoBehaviour
     {
         if (CurrentStage != LevelStage.Scouting || sender != scout || sender.ScoutHealth.IsDead) return;
         CurrentStage = LevelStage.SignalReceived;
+        bossArrivalTime = Time.time + Mathf.Max(.2f, signalToBossDelay);
+        if (feedback != null) feedback.SignalTransmitted(sender.transform.position);
         RemoveScout(true);
         RefreshObjective();
     }
@@ -187,6 +239,7 @@ public class Level4EncounterDirector : MonoBehaviour
         CurrentStage = LevelStage.BossFight;
         bossObject.SetActive(true);
         bossCanvas.SetActive(true);
+        if (feedback != null) feedback.GuardianArrival(bossObject.transform.position);
         nextSpawn = Time.time + bossPhase1SpawnInterval;
     }
 
@@ -215,6 +268,8 @@ public class Level4EncounterDirector : MonoBehaviour
     {
         if (CurrentStage == LevelStage.Finished) return;
         CurrentStage = LevelStage.Finished;
+        StopAllCoroutines();
+        reservedSpawns.Clear();
         RemoveScout(true);
         foreach (var pair in enemies)
         {
@@ -242,17 +297,31 @@ public class Level4EncounterDirector : MonoBehaviour
                 else if (scout.IsDetecting)
                     objectiveText.text = $"SIGNAL TRANSMISSION  |  {Mathf.RoundToInt(scout.ScanProgress * 100)}%\nStay in range. DO NOT SHOOT.";
                 else
-                    objectiveText.text = $"LOCATE THE SCOUT  |  {Vector2.Distance(playerHealth.transform.position, scout.transform.position):0.0} m\nEnter its yellow detection zone. Do not destroy it.";
+                    objectiveText.text = $"LOCATE THE PATROLLING SCOUT  |  {Vector2.Distance(playerHealth.transform.position, scout.transform.position):0.0} m {DirectionToScout()}\nEnter its yellow zone. Do not destroy it.";
                 break;
             case LevelStage.SignalReceived:
-                objectiveText.text = "SIGNAL RECEIVED\nClear the northern plaza for the guardian.";
+                objectiveText.text = "SIGNAL RECEIVED\nGuardian inbound. Clear the northern plaza.";
                 break;
             case LevelStage.BossFight:
-                objectiveText.text = bossController.IsPhaseTwo ?
-                    "OVERDRIVE  |  REINFORCEMENTS ACCELERATED\nDefeat the mechanical guardian." :
-                    "DEFEAT THE MECHANICAL GUARDIAN\nHostile reinforcements incoming.";
+                if (bossController.CurrentState == Level4BossController.BattleState.Repositioning)
+                    objectiveText.text = "GUARDIAN REPOSITIONING\nAmber marker: movement target, not an attack.";
+                else if (bossController.CurrentState == Level4BossController.BattleState.PhaseTransition)
+                    objectiveText.text = "OVERDRIVE ACTIVATING\nThe guardian is becoming mobile.";
+                else if (bossController.CurrentState == Level4BossController.BattleState.Recovering)
+                    objectiveText.text = "CORE OVERHEATED\nUse the recovery window. Watch for reinforcements.";
+                else
+                    objectiveText.text = bossController.IsPhaseTwo ?
+                        "OVERDRIVE  |  REINFORCEMENTS ACCELERATED\nDefeat the mechanical guardian." :
+                        "DEFEAT THE MECHANICAL GUARDIAN\nHostile reinforcements incoming.";
                 break;
         }
+    }
+
+    private string DirectionToScout()
+    {
+        Vector2 offset = scout.transform.position - playerHealth.transform.position;
+        if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y)) return offset.x >= 0 ? "E" : "W";
+        return offset.y >= 0 ? "N" : "S";
     }
 
     private void OnDestroy()
@@ -263,3 +332,4 @@ public class Level4EncounterDirector : MonoBehaviour
         foreach (var pair in enemies) if (pair.Key != null) pair.Key.Died -= pair.Value;
     }
 }
+
