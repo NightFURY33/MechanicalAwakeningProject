@@ -1,0 +1,110 @@
+ Assets/Art/Level4/Kenney.meta                      |     8 [32m+[m
+ Assets/Art/Level4/Kenney/ASSET_CREDITS.md          |    22 [32m+[m
+ Assets/Art/Level4/Kenney/ASSET_CREDITS.md.meta     |     7 [32m+[m
+ Assets/Art/Level4/Kenney/Asset_Provenance.tsv      |    45 [32m+[m
+ Assets/Art/Level4/Kenney/Asset_Provenance.tsv.meta |     7 [32m+[m
+ Assets/Art/Level4/Kenney/Resources.meta            |     8 [32m+[m
+ .../Art/Level4/Kenney/Resources/Level4Visuals.meta |     8 [32m+[m
+ .../Kenney/Resources/Level4Visuals/circle_03.png   |   Bin [31m0[m -> [32m72952[m bytes
+ .../Resources/Level4Visuals/circle_03.png.meta     |   114 [32m+[m
+ Assets/Art/Level4/Kenney/barrelBlack_top.png       |   Bin [31m0[m -> [32m1269[m bytes
+ Assets/Art/Level4/Kenney/barrelBlack_top.png.meta  |   114 [32m+[m
+ Assets/Art/Level4/Kenney/barrelRust_top.png        |   Bin [31m0[m -> [32m1200[m bytes
+ Assets/Art/Level4/Kenney/barrelRust_top.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/barricadeMetal.png        |   Bin [31m0[m -> [32m1001[m bytes
+ Assets/Art/Level4/Kenney/barricadeMetal.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/barrier_red.png           |   Bin [31m0[m -> [32m261[m bytes
+ Assets/Art/Level4/Kenney/barrier_red.png.meta      |   114 [32m+[m
+ Assets/Art/Level4/Kenney/car_black_1.png           |   Bin [31m0[m -> [32m2087[m bytes
+ Assets/Art/Level4/Kenney/car_black_1.png.meta      |   114 [32m+[m
+ Assets/Art/Level4/Kenney/car_blue_1.png            |   Bin [31m0[m -> [32m2147[m bytes
+ Assets/Art/Level4/Kenney/car_blue_1.png.meta       |   114 [32m+[m
+ Assets/Art/Level4/Kenney/car_green_3.png           |   Bin [31m0[m -> [32m2043[m bytes
+ Assets/Art/Level4/Kenney/car_green_3.png.meta      |   114 [32m+[m
+ Assets/Art/Level4/Kenney/car_red_3.png             |   Bin [31m0[m -> [32m2039[m bytes
+ Assets/Art/Level4/Kenney/car_red_3.png.meta        |   114 [32m+[m
+ Assets/Art/Level4/Kenney/car_yellow_1.png          |   Bin [31m0[m -> [32m2170[m bytes
+ Assets/Art/Level4/Kenney/car_yellow_1.png.meta     |   114 [32m+[m
+ Assets/Art/Level4/Kenney/cone_straight.png         |   Bin [31m0[m -> [32m666[m bytes
+ Assets/Art/Level4/Kenney/cone_straight.png.meta    |   114 [32m+[m
+ Assets/Art/Level4/Kenney/crateMetal.png            |   Bin [31m0[m -> [32m599[m bytes
+ Assets/Art/Level4/Kenney/crateMetal.png.meta       |   114 [32m+[m
+ Assets/Art/Level4/Kenney/fenceYellow.png           |   Bin [31m0[m -> [32m426[m bytes
+ Assets/Art/Level4/Kenney/fenceYellow.png.meta      |   114 [32m+[m
+ Assets/Art/Level4/Kenney/oilSpill_large.png        |   Bin [31m0[m -> [32m2736[m bytes
+ Assets/Art/Level4/Kenney/oilSpill_large.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/oilSpill_small.png        |   Bin [31m0[m -> [32m589[m bytes
+ Assets/Art/Level4/Kenney/oilSpill_small.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/road_asphalt01.png        |   Bin [31m0[m -> [32m193[m bytes
+ Assets/Art/Level4/Kenney/road_asphalt01.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/road_asphalt02.png        |   Bin [31m0[m -> [32m204[m bytes
+ Assets/Art/Level4/Kenney/road_asphalt02.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/road_asphalt22.png        |   Bin [31m0[m -> [32m113[m bytes
+ Assets/Art/Level4/Kenney/road_asphalt22.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/road_asphalt70.png        |   Bin [31m0[m -> [32m149[m bytes
+ Assets/Art/Level4/Kenney/road_asphalt70.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/road_asphalt90.png        |   Bin [31m0[m -> [32m531[m bytes
+ Assets/Art/Level4/Kenney/road_asphalt90.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_04.png     |   Bin [31m0[m -> [32m426[m bytes
+ .../Art/Level4/Kenney/scifiStructure_04.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_07.png     |   Bin [31m0[m -> [32m609[m bytes
+ .../Art/Level4/Kenney/scifiStructure_07.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_08.png     |   Bin [31m0[m -> [32m1046[m bytes
+ .../Art/Level4/Kenney/scifiStructure_08.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_09.png     |   Bin [31m0[m -> [32m832[m bytes
+ .../Art/Level4/Kenney/scifiStructure_09.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_10.png     |   Bin [31m0[m -> [32m1811[m bytes
+ .../Art/Level4/Kenney/scifiStructure_10.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_11.png     |   Bin [31m0[m -> [32m582[m bytes
+ .../Art/Level4/Kenney/scifiStructure_11.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_12.png     |   Bin [31m0[m -> [32m515[m bytes
+ .../Art/Level4/Kenney/scifiStructure_12.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiStructure_16.png     |   Bin [31m0[m -> [32m4493[m bytes
+ .../Art/Level4/Kenney/scifiStructure_16.png.meta   |   114 [32m+[m
+ Assets/Art/Level4/Kenney/scifiTile_41.png          |   Bin [31m0[m -> [32m187[m bytes
+ Assets/Art/Level4/Kenney/scifiTile_41.png.meta     |   114 [32m+[m
+ Assets/Art/Level4/Kenney/tank_blue.png             |   Bin [31m0[m -> [32m894[m bytes
+ Assets/Art/Level4/Kenney/tank_blue.png.meta        |   114 [32m+[m
+ Assets/Art/Level4/Kenney/tank_dark.png             |   Bin [31m0[m -> [32m972[m bytes
+ Assets/Art/Level4/Kenney/tank_dark.png.meta        |   114 [32m+[m
+ Assets/Art/Level4/Kenney/tank_huge.png             |   Bin [31m0[m -> [32m2039[m bytes
+ Assets/Art/Level4/Kenney/tank_huge.png.meta        |   114 [32m+[m
+ Assets/Art/Level4/Kenney/tank_red.png              |   Bin [31m0[m -> [32m842[m bytes
+ Assets/Art/Level4/Kenney/tank_red.png.meta         |   114 [32m+[m
+ Assets/Audio/Level4.meta                           |     8 [32m+[m
+ Assets/Audio/Level4/Kenney.meta                    |     8 [32m+[m
+ Assets/Audio/Level4/Kenney/Resources.meta          |     8 [32m+[m
+ .../Level4/Kenney/Resources/Level4Sounds.meta      |     8 [32m+[m
+ .../Level4/Kenney/Resources/Level4Sounds/alarm.wav |   Bin [31m0[m -> [32m51278[m bytes
+ .../Kenney/Resources/Level4Sounds/alarm.wav.meta   |    23 [32m+[m
+ .../Kenney/Resources/Level4Sounds/ambient.wav      |   Bin [31m0[m -> [32m481358[m bytes
+ .../Kenney/Resources/Level4Sounds/ambient.wav.meta |    23 [32m+[m
+ .../Level4/Kenney/Resources/Level4Sounds/hurt.wav  |   Bin [31m0[m -> [32m38990[m bytes
+ .../Kenney/Resources/Level4Sounds/hurt.wav.meta    |    23 [32m+[m
+ .../Kenney/Resources/Level4Sounds/impact.wav       |   Bin [31m0[m -> [32m67662[m bytes
+ .../Kenney/Resources/Level4Sounds/impact.wav.meta  |    23 [32m+[m
+ .../Level4/Kenney/Resources/Level4Sounds/phase.wav |   Bin [31m0[m -> [32m65614[m bytes
+ .../Kenney/Resources/Level4Sounds/phase.wav.meta   |    23 [32m+[m
+ .../Kenney/Resources/Level4Sounds/pickup.wav       |   Bin [31m0[m -> [32m51278[m bytes
+ .../Kenney/Resources/Level4Sounds/pickup.wav.meta  |    23 [32m+[m
+ .../Level4/Kenney/Resources/Level4Sounds/scan.wav  |   Bin [31m0[m -> [32m24654[m bytes
+ .../Kenney/Resources/Level4Sounds/scan.wav.meta    |    23 [32m+[m
+ .../Level4/Kenney/Resources/Level4Sounds/shot.wav  |   Bin [31m0[m -> [32m57978[m bytes
+ .../Kenney/Resources/Level4Sounds/shot.wav.meta    |    23 [32m+[m
+ .../Level4/Kenney/Resources/Level4Sounds/spawn.wav |   Bin [31m0[m -> [32m49786[m bytes
+ .../Kenney/Resources/Level4Sounds/spawn.wav.meta   |    23 [32m+[m
+ .../Kenney/Resources/Level4Sounds/victory.wav      |   Bin [31m0[m -> [32m149582[m bytes
+ .../Kenney/Resources/Level4Sounds/victory.wav.meta |    23 [32m+[m
+ .../Kenney/Resources/Level4Sounds/warning.wav      |   Bin [31m0[m -> [32m92238[m bytes
+ .../Kenney/Resources/Level4Sounds/warning.wav.meta |    23 [32m+[m
+ .../Prefabs/Level4/Enemy_Chaser_L4_Kenney.prefab   |    79 [32m+[m
+ .../Level4/Enemy_Chaser_L4_Kenney.prefab.meta      |     7 [32m+[m
+ Assets/Prefabs/Level4/Enemy_Fast_L4_Kenney.prefab  |    79 [32m+[m
+ .../Level4/Enemy_Fast_L4_Kenney.prefab.meta        |     7 [32m+[m
+ Assets/Prefabs/Level4/ScoutDrone.prefab            |    13 [32m+[m[31m-[m
+ Assets/Scenes/Level4.unity                         | 10248 [32m+++++++++++++++[m[31m----[m
+ .../Scripts/Level4/Editor/Level4LibraryPolish.cs   |   342 [32m+[m
+ .../Level4/Editor/Level4LibraryPolish.cs.meta      |    11 [32m+[m
+ Assets/Scripts/Level4/Level4BattleFeedback.cs      |   154 [32m+[m[31m-[m
+ Assets/Scripts/Level4/Level4EncounterDirector.cs   |     3 [32m+[m[31m-[m
+ 109 files changed, 12813 insertions(+), 2282 deletions(-)
