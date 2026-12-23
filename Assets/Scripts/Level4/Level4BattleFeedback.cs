@@ -11,7 +11,7 @@ public class Level4BattleFeedback : MonoBehaviour
     [Header("Presentation")]
     public bool enableCameraShake = true;
     [Range(0f, .25f)] public float shakeScale = .12f;
-    public bool enableGeneratedAudio = true;
+    [InspectorName("Enable Library Audio")] public bool enableGeneratedAudio = true;
     [Range(0f,1f)] public float cueVolume = .42f;
 
     private Health player;
@@ -26,10 +26,12 @@ public class Level4BattleFeedback : MonoBehaviour
     private GameObject overlay, banner;
     private CanvasGroup bannerGroup;
     private TextMeshProUGUI heading, detail;
-    private RawImage vignette;
-    private AudioSource audioSource;
-    private AudioClip warning, impact, alarm, scan, phase, victory, hurt;
-    private Texture2D ringTexture, vignetteTexture;
+    private readonly List<Image> hitEdges = new List<Image>();
+    private AudioSource audioSource, ambienceSource;
+    private float nextSpawnCue;
+    private PlayerShooting shooting;
+    private int previousAmmo;
+    private AudioClip warning, impact, alarm, scan, phase, victory, hurt, spawn, shot, pickup;
     private Sprite ringSprite;
     private readonly List<GameObject> effects = new List<GameObject>();
 
@@ -46,14 +48,26 @@ public class Level4BattleFeedback : MonoBehaviour
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.spatialBlend = 0f;
-        // Original, short synthesized in-game cues, not downloaded music or assets.
-        warning = Tone("Warning", .18f, 420f, 720f, 1);
-        impact = Tone("Impact", .22f, 120f, 48f, 2);
-        alarm = Tone("Guardian alarm", .85f, 330f, 620f, 3);
-        scan = Tone("Scan acquire", .16f, 600f, 900f, 1);
-        phase = Tone("Overdrive", .72f, 170f, 720f, 2);
-        victory = Tone("Core collapse", .95f, 380f, 95f, 2);
-        hurt = Tone("Damage", .15f, 140f, 80f, 1);
+        // All clips are licensed Kenney library assets, loaded without synthesizing audio.
+        warning = LibraryClip("warning");
+        impact = LibraryClip("impact");
+        alarm = LibraryClip("alarm");
+        scan = LibraryClip("scan");
+        phase = LibraryClip("phase");
+        victory = LibraryClip("victory");
+        hurt = LibraryClip("hurt");
+        spawn = LibraryClip("spawn");
+        shot = LibraryClip("shot");
+        pickup = LibraryClip("pickup");
+        shooting = target != null ? target.GetComponent<PlayerShooting>() : null;
+        previousAmmo = shooting != null ? shooting.Ammo : 0;
+        ambienceSource = gameObject.AddComponent<AudioSource>();
+        ambienceSource.playOnAwake = false;
+        ambienceSource.spatialBlend = 0f;
+        ambienceSource.loop = true;
+        ambienceSource.volume = Mathf.Clamp01(cueVolume * .24f);
+        ambienceSource.clip = LibraryClip("ambient");
+        if (enableGeneratedAudio && ambienceSource.clip != null) ambienceSource.Play();
         ready = true;
     }
 
@@ -87,7 +101,14 @@ public class Level4BattleFeedback : MonoBehaviour
     }
 
     public void SpawnWarning(Vector2 at, float duration)
-        => Ring(at, .9f, new Color(1f,.34f,.16f), duration, true);
+    {
+        Ring(at, .9f, new Color(1f,.34f,.16f), duration, true);
+        if (Time.time >= nextSpawnCue)
+        {
+            Cue(spawn);
+            nextSpawnCue = Time.time + .65f;
+        }
+    }
 
     public void AttackWarning(bool synthesize) { if (synthesize) Cue(warning); }
     public void Impact(bool synthesize) { if (synthesize) Cue(impact); Shake(.45f,.18f); }
@@ -96,6 +117,7 @@ public class Level4BattleFeedback : MonoBehaviour
     {
         if (victoryStarted) return;
         victoryStarted = true;
+        if (ambienceSource != null) ambienceSource.Stop();
         Banner("CORE COLLAPSE", "Mechanical guardian neutralized", new Color(.5f,1f,.83f), 1.1f);
         Ring(at, 6f, new Color(.5f,1f,.83f), .85f);
         Ring(at, 3f, new Color(1f,.76f,.3f), .55f);
@@ -119,7 +141,17 @@ public class Level4BattleFeedback : MonoBehaviour
         bool paused = Time.timeScale == 0f;
         if (audioSource != null && paused != audioPaused)
         {
-            if (paused) audioSource.Pause(); else audioSource.UnPause();
+            if (paused)
+            {
+                audioSource.Pause();
+                if (ambienceSource != null) ambienceSource.Pause();
+            }
+            else
+            {
+                audioSource.UnPause();
+                if (ambienceSource != null && !victoryStarted && player != null && !player.IsDead)
+                    ambienceSource.UnPause();
+            }
             audioPaused = paused;
         }
         if (paused) return;
@@ -133,10 +165,19 @@ public class Level4BattleFeedback : MonoBehaviour
                 Shake(.85f,.28f);
                 Cue(hurt);
             }
+            if (hp > previousHp) Cue(pickup);
             previousHp = hp;
         }
+        if (shooting != null)
+        {
+            int ammo = shooting.Ammo;
+            if (ammo < previousAmmo) CueQuiet(shot, .50f);
+            if (ammo > previousAmmo) Cue(pickup);
+            previousAmmo = ammo;
+        }
         flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 2.6f);
-        if (vignette != null) vignette.color = new Color(1f,.08f,.04f,flash);
+        foreach (Image edge in hitEdges)
+            if (edge != null) edge.color = new Color(1f,.08f,.04f,flash * .48f);
 
         if (bannerTime > 0f)
         {
@@ -190,24 +231,15 @@ public class Level4BattleFeedback : MonoBehaviour
             audioSource.PlayOneShot(clip, cueVolume);
     }
 
-    private AudioClip Tone(string title, float duration, float low, float high, int pulses)
+    private void CueQuiet(AudioClip clip, float scale)
     {
-        const int rate = 22050;
-        int count = Mathf.CeilToInt(duration * rate);
-        float[] samples = new float[count];
-        float angle = 0f;
-        for (int i=0; i<count; i++)
-        {
-            float t = i / (float)count;
-            float frequency = Mathf.Lerp(low, high, t);
-            angle += 2f * Mathf.PI * frequency / rate;
-            float envelope = Mathf.Clamp01(t * 24f) * Mathf.Clamp01((1f-t)*8f);
-            float gate = .6f + .4f * Mathf.Sin(2f*Mathf.PI*t*pulses);
-            samples[i] = (.72f*Mathf.Sin(angle)+.18f*Mathf.Sin(angle*2f))*envelope*gate*.5f;
-        }
-        AudioClip clip = AudioClip.Create(title,count,1,rate,false);
-        clip.SetData(samples,0);
-        return clip;
+        if (enableGeneratedAudio && audioSource != null && clip != null && Time.timeScale > 0f)
+            audioSource.PlayOneShot(clip, cueVolume * scale);
+    }
+
+    private static AudioClip LibraryClip(string key)
+    {
+        return Resources.Load<AudioClip>("Level4Sounds/" + key);
     }
 
     private static GameObject RectObject(string name, Transform parent)
@@ -230,23 +262,11 @@ public class Level4BattleFeedback : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920,1080);
         scaler.matchWidthOrHeight = .5f;
 
-        GameObject edge = RectObject("HitVignette",overlay.transform);
-        RectTransform rect = edge.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        vignette = edge.AddComponent<RawImage>();
-        vignette.raycastTarget = false;
-        vignetteTexture = new Texture2D(64,64,TextureFormat.RGBA32,false);
-        vignetteTexture.wrapMode = TextureWrapMode.Clamp;
-        var pixels = new Color[64*64];
-        for(int y=0;y<64;y++) for(int x=0;x<64;x++)
-        {
-            float e = Mathf.Max(Mathf.Abs(x/63f*2f-1f),Mathf.Abs(y/63f*2f-1f));
-            pixels[y*64+x] = new Color(1,1,1,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1f,e)));
-        }
-        vignetteTexture.SetPixels(pixels); vignetteTexture.Apply();
-        vignette.texture = vignetteTexture;
-        vignette.color = new Color(1,.08f,.04f,0);
+        // Standard Unity UI panels, no generated texture.
+        AddHitEdge("HitTop", new Vector2(0f,.97f), Vector2.one);
+        AddHitEdge("HitBottom", Vector2.zero, new Vector2(1f,.03f));
+        AddHitEdge("HitLeft", new Vector2(0f,.03f), new Vector2(.025f,.97f));
+        AddHitEdge("HitRight", new Vector2(.975f,.03f), new Vector2(1f,.97f));
 
         banner = RectObject("CombatBanner",overlay.transform);
         RectTransform b = banner.GetComponent<RectTransform>();
@@ -261,6 +281,18 @@ public class Level4BattleFeedback : MonoBehaviour
         detail = BannerText("Detail",banner.transform,26,new Vector2(0,-31),new Vector2(860,45));
         detail.color = new Color(.84f,.90f,.95f);
         banner.SetActive(false);
+    }
+
+    private void AddHitEdge(string name, Vector2 min, Vector2 max)
+    {
+        var go = RectObject(name, overlay.transform);
+        var rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = min; rect.anchorMax = max;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        var image = go.AddComponent<Image>();
+        image.raycastTarget = false;
+        image.color = new Color(1f,.08f,.04f,0f);
+        hitEdges.Add(image);
     }
 
     private TextMeshProUGUI BannerText(string name,Transform parent,float size,Vector2 pos,Vector2 dimensions)
@@ -288,18 +320,7 @@ public class Level4BattleFeedback : MonoBehaviour
 
     private void CreateRing()
     {
-        const int n=128;
-        ringTexture=new Texture2D(n,n,TextureFormat.RGBA32,false);
-        ringTexture.wrapMode=TextureWrapMode.Clamp;
-        var pixels=new Color[n*n];
-        for(int y=0;y<n;y++) for(int x=0;x<n;x++)
-        {
-            float r=new Vector2((x+.5f-n*.5f)/(n*.5f),(y+.5f-n*.5f)/(n*.5f)).magnitude;
-            float a=Mathf.Clamp01(1f-Mathf.Abs(r-.90f)/.04f);
-            pixels[y*n+x]=new Color(1,1,1,a);
-        }
-        ringTexture.SetPixels(pixels); ringTexture.Apply();
-        ringSprite=Sprite.Create(ringTexture,new Rect(0,0,n,n),new Vector2(.5f,.5f),n);
+        ringSprite = Resources.Load<Sprite>("Level4Visuals/circle_03");
     }
 
     private void Ring(Vector2 at,float radius,Color color,float duration,bool telegraph=false)
@@ -319,7 +340,7 @@ public class Level4BattleFeedback : MonoBehaviour
         while(t<duration && go!=null)
         {
             float p=t/duration;
-            go.transform.localScale=Vector3.one*(2f*radius*(telegraph ? 1f : Mathf.Lerp(.35f,1f,p)));
+            go.transform.localScale=Vector3.one*(2f*radius*(telegraph ? 1f : Mathf.Lerp(.35f,1f,p)) / Mathf.Max(.001f,ringSprite.bounds.size.x));
             float alpha = telegraph ? Mathf.Lerp(.5f, .95f, Mathf.PingPong(p*4f,1f)) : .85f*(1f-p);
             sr.color=new Color(color.r,color.g,color.b,alpha);
             t+=Time.deltaTime;
@@ -337,6 +358,7 @@ public class Level4BattleFeedback : MonoBehaviour
         foreach(GameObject go in effects) if(go!=null) Destroy(go);
         effects.Clear();
         if(audioSource!=null) audioSource.Stop();
+        if(ambienceSource!=null) ambienceSource.Stop();
     }
 
     private void OnEnable()
@@ -348,10 +370,6 @@ public class Level4BattleFeedback : MonoBehaviour
     {
         if (overlay != null) Destroy(overlay);
         RestoreCamera();
-        if(ringSprite!=null) Destroy(ringSprite);
-        if(ringTexture!=null) Destroy(ringTexture);
-        if(vignetteTexture!=null) Destroy(vignetteTexture);
-        foreach(AudioClip clip in new[]{warning,impact,alarm,scan,phase,victory,hurt})
-            if(clip!=null) Destroy(clip);
+        // Resources are imported project assets. Do not destroy them.
     }
 }

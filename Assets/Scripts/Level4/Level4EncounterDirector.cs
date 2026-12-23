@@ -35,7 +35,7 @@ public class Level4EncounterDirector : MonoBehaviour
     [Header("Combat feedback")]
     public bool enableCameraShake = true;
     [Range(0f,.25f)] public float shakeScale = .12f;
-    public bool enableGeneratedAudio = true;
+    [InspectorName("Enable Library Audio")] public bool enableGeneratedAudio = true;
     [Range(0f,1f)] public float cueVolume = .42f;
     [Min(.2f)] public float enemyArrivalWarning = .7f;
     [Min(.2f)] public float signalToBossDelay = 1.25f;
@@ -332,4 +332,5 @@ public class Level4EncounterDirector : MonoBehaviour
         foreach (var pair in enemies) if (pair.Key != null) pair.Key.Died -= pair.Value;
     }
 }
+
 

@@ -78,8 +78,8 @@ SpriteRenderer:
   m_SortingLayerID: 310612
   m_SortingLayer: 4
   m_SortingOrder: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.95, g: 0.72, b: 0.15, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 4f961ca77c4275944adaa639e0e66e72, type: 3}
+  m_Color: {r: 0.93, g: 0.92, b: 0.84, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -154,6 +154,15 @@ MonoBehaviour:
   scanDuration: 2.5
   scannerLight: {fileID: 5692189891330253403}
   detectionArea: {fileID: 6150277834588026753}
+  patrolEnabled: 1
+  patrolOffsets:
+  - {x: -4, y: 0}
+  - {x: -4, y: -4}
+  - {x: 4, y: -4}
+  - {x: 4, y: 0}
+  - {x: 0, y: 0}
+  patrolSpeed: 1.65
+  waypointPause: 0.35
 --- !u!1 &6494494980279127196
 GameObject:
   m_ObjectHideFlags: 0
