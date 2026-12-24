@@ -12,7 +12,7 @@ public class EnemyRanged : MonoBehaviour
     public float detectionRange = 9;
     public float keepDistance = 4;
     public float speed = 1.5f;
-    public float aimTime = 0.7f;
+    public float aimTime = 0.6f;
     public float lockTime = 0.2f;
     public float cooldownTime = 1f;
 
