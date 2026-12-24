@@ -1,0 +1,4 @@
+Desert tiles by Shargon, CC0 1.0 Universal
+https://opengameart.org/content/desert-tiles
+16×16 tiles were sliced from the original Desert Tiles.png without recoloring the source pixels.
+https://creativecommons.org/publicdomain/zero/1.0/
