@@ -4,7 +4,7 @@ using UnityEngine;
 public class EnemyBullet : MonoBehaviour
 {
     public int damage = 1;
-    public float speed = 8;
+    public float speed = 11;
     bool hit;
 
     void Start()

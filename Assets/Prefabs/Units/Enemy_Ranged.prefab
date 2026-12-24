@@ -195,9 +195,9 @@ MonoBehaviour:
   detectionRange: 9
   keepDistance: 4
   speed: 1.5
-  aimTime: 0.9
-  lockTime: 0.3
-  cooldownTime: 1.4
+  aimTime: 0.7
+  lockTime: 0.2
+  cooldownTime: 1
 --- !u!1 &6306574715705571660
 GameObject:
   m_ObjectHideFlags: 0
