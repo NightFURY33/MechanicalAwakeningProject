@@ -36,6 +36,19 @@ public class Health : MonoBehaviour
             return;
         }
 
+        FinishDeath();
+    }
+
+    // The Level 2 shutdown pulse disables enemy robots immediately.
+    public void ShutDownEnemy()
+    {
+        if (IsDead || !CompareTag("Enemy")) return;
+        CurrentHealth = 0;
+        FinishDeath();
+    }
+
+    void FinishDeath()
+    {
         Died?.Invoke();
         if (!CompareTag("Player"))
         {

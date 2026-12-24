@@ -8,6 +8,9 @@ public class PlayerShooting : MonoBehaviour
     [Min(0.05f)] public float interval = 0.2f;
     public int Ammo => ammo;
     float nextShot;
+    ShutdownTargeting shutdownTargeting;
+
+    void Awake() => shutdownTargeting = GetComponent<ShutdownTargeting>();
 
     public void AddAmmo(int amount)
     {
@@ -16,7 +19,8 @@ public class PlayerShooting : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale == 0 || !Camera.main) return;
+        if (Time.timeScale == 0 || !Camera.main ||
+            (shutdownTargeting && shutdownTargeting.SuppressShooting)) return;
         Vector2 aim = Camera.main.ScreenToWorldPoint(Input.mousePosition) - transform.position;
         if (aim.sqrMagnitude < 0.0001f) return;
         firePoint.right = aim.normalized;
