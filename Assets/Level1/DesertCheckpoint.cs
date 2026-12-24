@@ -13,7 +13,7 @@ public class DesertCheckpoint : MonoBehaviour
     public TMP_Text instruction;
     public Sprite blast, smoke;
     public AudioSource effects;
-    public AudioClip shot, impact, unlock, collect, hurt;
+    public AudioClip unlock;
     public GameObject[] supplies;
 
     Health health;
@@ -112,11 +112,11 @@ public class DesertCheckpoint : MonoBehaviour
         if (best < 0) return false;
         pickupIcon.sprite = supplies[best].GetComponent<SpriteRenderer>().sprite;
         if (!isMedkit[best])
-            Hint(Cue.Supply, "Ammo box   +10 rounds", "Walk over the <b><color=#A03D0C>green box</color></b> to collect 10 rounds.\nCheck your ammo count below the health bar.");
+            Hint(Cue.Supply, "Ammo box   +10 rounds", "Walk over the <b><color=#A03D0C>green box</color></b> for 10 rounds.\nCheck your ammo count below the health bar.");
         else if (health.CurrentHealth >= health.MaxHealth)
             Hint(Cue.Medical, "Repair kit   ·   Full health", "Your health is full. The kit <b><color=#006650>stays here</color></b>.\nCome back after taking damage to use it.");
         else
-            Hint(Cue.Medical, "Repair kit   +" + Mathf.Min(5, health.MaxHealth - health.CurrentHealth) + " HP", "Walk over the <b><color=#006650>red and white kit</color></b> for up to 5 HP.\nIt only heals missing health and works once.");
+            Hint(Cue.Medical, "Repair kit   +" + Mathf.Min(5, health.MaxHealth - health.CurrentHealth) + " HP", "Walk over the <b><color=#006650>medical kit</color></b> for up to 5 HP.\nIt only heals missing health and works once.");
         return true;
     }
 
@@ -155,7 +155,6 @@ public class DesertCheckpoint : MonoBehaviour
 
     void Burst(Vector3 pos)
     {
-        effects.PlayOneShot(impact, .65f);
         StartCoroutine(Fade(pos));
     }
 
@@ -180,10 +179,7 @@ public class DesertCheckpoint : MonoBehaviour
         if (Time.timeScale == 0 || health.IsDead) return;
         Vector3 pos = pilot.transform.position;
         ShowPickups();
-        float y = pos.y;
-        if (rounds > pilot.Ammo) effects.PlayOneShot(shot, .36f);
-        if (rounds < pilot.Ammo || hp < health.CurrentHealth) effects.PlayOneShot(collect);
-        if (hp > health.CurrentHealth) effects.PlayOneShot(hurt);
+        float progress = pos.x;
         rounds = pilot.Ammo;
         hp = health.CurrentHealth;
         if (rounds > 0) reserveAt = Time.time + (cleared ? 4 : 2);
@@ -193,7 +189,7 @@ public class DesertCheckpoint : MonoBehaviour
             pilot.AddAmmo(4);
             reserveAt = Time.time + 2;
         }
-        if (!engaged && y > 23.5f)
+        if (!engaged && progress > 23.5f)
         {
             engaged = true;
             foreach (var bot in drones) if (bot) bot.GetComponent<EnemyChase>().enabled = true;
@@ -211,8 +207,8 @@ public class DesertCheckpoint : MonoBehaviour
             }
         }
 
-        bool behind = nearest && nearest.transform.position.y < y - 3;
-        bool point = engaged && nearest && distance > 15 && (behind || y > 61 || distance < 52);
+        bool behind = nearest && nearest.transform.position.x < progress - 3;
+        bool point = engaged && nearest && distance > 15 && (behind || progress > 61 || distance < 52);
         routePointer.gameObject.SetActive(point);
         if (point)
         {
@@ -230,23 +226,23 @@ public class DesertCheckpoint : MonoBehaviour
     }
 
     public TMP_Text heading, tally, place;
-    public GameObject direction, success, lanes, depot;
+    public GameObject direction, success, lanes, depot, tracker;
     public CanvasGroup field;
     public UnityEngine.UI.Image plate;
 
     int lastCount = -1;
     float hideAfter = float.PositiveInfinity;
     readonly System.Collections.Generic.HashSet<string> seen = new System.Collections.Generic.HashSet<string>();
-    enum Cue { Move, Shoot, Strike, North, Done, Supply, Medical, Depot, Fork }
+    enum Cue { Move, Shoot, Strike, North, Done, Supply, Medical, Depot, Fork, Tracker }
 
     void DisplayGuide(Vector3 position, float distance, bool behind)
     {
-        float y = position.y;
-        string region = y < 9.2f ? "OUTPOST" : y < 16 ? "RANGE" :
-            y < 29 ? "DEPOT" : y < 47 ? "SALVAGE" :
-            y < 62 ? "CONVOY" : y < 88 ? "GARAGE" : "NORTH GATE";
+        float progress = position.x;
+        string region = progress < 9.2f ? "OUTPOST" : progress < 16 ? "RANGE" :
+            progress < 29 ? "DEPOT" : progress < 47 ? "SALVAGE" :
+            progress < 62 ? "CONVOY" : progress < 88 ? "GARAGE" : "EAST GATE";
         if (place.text != region) place.text = region;
-        if (remaining == 0 || distance < 9f || !SupplyHint(position)) Guide(y, distance, behind);
+        if (remaining == 0 || distance < 9f || !SupplyHint(position)) Guide(progress, distance, behind);
 
         var rect = (RectTransform)field.transform;
         float width = ((RectTransform)rect.parent).rect.width;
@@ -254,7 +250,9 @@ public class DesertCheckpoint : MonoBehaviour
         rect.localScale = Vector3.one * scale;
         field.alpha = Mathf.MoveTowards(field.alpha, Time.time < hideAfter ? 1f : 0f, Time.deltaTime * 7);
         float margin = rounds == 0 ? Mathf.Max(38, 72 / instruction.canvas.scaleFactor) : 30;
-        rect.anchoredPosition = new Vector2(0, margin + rect.rect.height * 0.5f * scale - 10 * (1 - field.alpha));
+        float offset = margin + rect.rect.height * 0.5f * scale - 10 * (1 - field.alpha);
+        float pixelsPerUnit = Mathf.Max(.01f, instruction.canvas.scaleFactor);
+        rect.anchoredPosition = new Vector2(0, Mathf.Round(offset * pixelsPerUnit) / pixelsPerUnit);
     }
 
     void Hint(Cue cue, string title, string body, bool brief = false)
@@ -270,10 +268,11 @@ public class DesertCheckpoint : MonoBehaviour
         mouse.SetActive(cue == Cue.Shoot);
         melee.SetActive(cue == Cue.Strike);
         direction.SetActive(cue == Cue.North);
+        if (tracker) tracker.SetActive(cue == Cue.Tracker);
         success.SetActive(cue == Cue.Done);
         bool medical = cue == Cue.Medical;
-        Color accent = medical || cue == Cue.Done ? new Color32(115,237,197,255)
-            : cue == Cue.Strike ? new Color32(255,141,104,255) : new Color32(255,204,95,255);
+        Color accent = medical || cue == Cue.Done ? new Color32(188,224,207,255)
+            : cue == Cue.Strike ? new Color32(245,196,171,255) : new Color32(246,220,165,255);
         plate.color = accent;
         place.color = medical || cue == Cue.Done ? new Color32(6,105,86,255)
             : cue == Cue.Strike ? new Color32(166,49,28,255) : new Color32(145,69,24,255);
@@ -281,41 +280,41 @@ public class DesertCheckpoint : MonoBehaviour
         instruction.text = body;
     }
 
-    void Guide(float y, float distance, bool behind)
+    void Guide(float progress, float distance, bool behind)
     {
         if (rounds == 0 && !cleared)
             Hint(Cue.Shoot, "Reloading", "Four rounds will load in <b><color=#A03D0C>two seconds</color></b>.\nAim at the red barrel before you fire again.");
         else if (remaining > 0 && rounds == 0)
             Hint(Cue.Strike, "Out of ammo", "Back away while the next four rounds load.\nPress <b><color=#A92719>F</color></b> to strike a robot within reach.");
-        else if (!cleared && y < 9.2f)
-            Hint(Cue.Move, "Follow the white arrows", "Use <b><color=#A03D0C>W A S D</color></b> to move. Hold two keys to go diagonally.\nFollow the road up and turn right at the cones.");
+        else if (!cleared && progress < 9.2f)
+            Hint(Cue.Move, "Follow the white arrows", "Move with <b><color=#A03D0C>W A S D</color></b>. Hold two keys to go diagonally.\nFollow the arrows right, then down at the cones.");
         else if (!cleared)
-            Hint(Cue.Shoot, "Open the roadblock", "Aim at the <b><color=#A03D0C>red barrel</color></b> under the yellow arrow.\nClick the <b><color=#A03D0C>left mouse button</color></b> to open the gate.");
+            Hint(Cue.Shoot, "Open the roadblock", "Aim at the <b><color=#A03D0C>red barrel</color></b> by the yellow arrow.\nClick the <b><color=#A03D0C>left mouse button</color></b> to open the gate.");
         else if (remaining == 0)
-            Hint(Cue.Done, "Road clear", "The north gate is open. Walk onto the <b><color=#006650>yellow arrow</color></b>\nbetween the lights to enter Level 2.");
-        else if (y < 16 && !engaged)
-            Hint(Cue.Done, "Gate open", "Walk through the gap, then <b><color=#006650>turn left</color></b>.\nFollow the tire tracks to the supply post.");
-        else if (!engaged && supplies[0] && supplies[0].activeSelf && y < 22.9f)
+            Hint(Cue.Done, "Road clear", "The east gate is open. Walk onto the <b><color=#006650>yellow arrow</color></b>\nbetween the lights to enter Level 2.");
+        else if (progress < 16 && !engaged)
+            Hint(Cue.Done, "Gate open", "Walk through the gap, then <b><color=#006650>head up</color></b>.\nFollow the marked trail to the supply post.");
+        else if (!engaged && supplies[0] && supplies[0].activeSelf && progress < 22.9f)
             Hint(Cue.Depot, "Stock up at the tents", "Walk over a <b><color=#A03D0C>green box</color></b> for 10 rounds.\nA <b><color=#006650>red and white kit</color></b> restores up to 5 HP.");
         else if (!engaged)
             Hint(Cue.Shoot, "Watch the next bend", "Red robots chase you when you get close.\nHold the <b><color=#A03D0C>left mouse button</color></b> to fire as you move.");
         else if (distance < 4f)
             Hint(Cue.Strike, "Break away", "Press <b><color=#A92719>F</color></b> to strike a robot at close range.\nStep away before it hits you again.");
         else if (behind && distance > 15)
-            Hint(Cue.Shoot, "Check behind you", "A robot is still active. Follow the <b><color=#A03D0C>yellow pointer</color></b>.\nMove around cover to get a clear shot.");
+            Hint(Cue.Tracker, "A robot is still active", "Follow the <b><color=#A03D0C>yellow arrow</color></b> to the nearest robot.\nThis guide arrow appears in <b>Level 1 only</b>.");
+        else if (progress >= 29 && progress < 38.3f)
+            Hint(Cue.Fork, "Choose a lane", "<b><color=#A03D0C>Upper:</color></b> ammo and cover. <b><color=#006650>Lower:</color></b> medkit and open sand.\nSwitch lanes at the gap between the wrecks.");
         else if (distance < 30)
             Hint(Cue.Shoot, "Keep your distance", "Move as you fire. Each robot takes <b><color=#A03D0C>three hits</color></b>.\nWatch your health and ammo in the top left.", true);
-        else if (y < 29)
-            Hint(Cue.North, "First patrol", "Take the bend to the right and head north.\nClear <b><color=#A03D0C>all ten robots</color></b> to open the north gate.", true);
-        else if (y < 38)
-            Hint(Cue.Fork, "Choose a lane", "<b><color=#A03D0C>Left</color></b> has two robots and extra supplies. <b><color=#A03D0C>Right</color></b> has one.\nCross between the wrecks to clear both lanes.");
-        else if (y < 47)
-            Hint(Cue.North, "Rejoin the road", "Follow the arrows to the <b><color=#A03D0C>center lane</color></b>.\nLook for any robots left on the other side.", true);
-        else if (y < 62)
-            Hint(Cue.North, "Convoy wreck", "Follow the road left past the stranded cars.\nUse the gaps between crates to line up a shot.", true);
-        else if (y < 79)
-            Hint(Cue.North, "Past the garage", "Follow the bend around the <b><color=#A03D0C>blue tents</color></b>.\nCheck the right shoulder for spare rounds.", true);
+        else if (progress < 29)
+            Hint(Cue.North, "First patrol", "Follow the bend down, then continue east.\nClear <b><color=#A03D0C>all ten robots</color></b> to open the east gate.", true);
+        else if (progress < 47)
+            Hint(Cue.North, "Rejoin the road", "Cross at the gap or follow either lane east.\n<b>Clear every robot</b> to open the east gate.", true);
+        else if (progress < 62)
+            Hint(Cue.North, "Convoy wreck", "Head up past the stranded cars, then continue east.\nUse the gaps between crates to line up a shot.", true);
+        else if (progress < 79)
+            Hint(Cue.North, "Past the garage", "Follow the bend around the <b><color=#A03D0C>repair tents</color></b>.\nCheck the lower shoulder for spare rounds.", true);
         else
-            Hint(Cue.Shoot, "Clear the north gate", "Use the open ground to dodge the last patrol.\nFollow the <b><color=#A03D0C>yellow pointer</color></b> to the nearest robot.", true);
+            Hint(Cue.Tracker, "Clear the east gate", "The <b><color=#A03D0C>yellow arrow</color></b> points to the nearest robot.\nThis guide arrow appears in <b>Level 1 only</b>.", true);
     }
 }
