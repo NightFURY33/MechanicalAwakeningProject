@@ -910,6 +910,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 399399604}
     m_Modifications:
+    - target: {fileID: 7788216360908555607, guid: ee8a40c5e1c8a3d4f8d5e937c8132b24, type: 3}
+      propertyPath: m_SleepingMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2416222115201130828, guid: ee8a40c5e1c8a3d4f8d5e937c8132b24, type: 3}
       propertyPath: ammo
       value: 70
@@ -6758,6 +6762,7 @@ Transform:
   m_Children:
   - {fileID: 1461244321}
   - {fileID: 1433961815}
+  - {fileID: 220151001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1093811537
@@ -13848,4 +13853,159 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
   m_PrefabInstance: {fileID: 220150005}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &220151000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 220151001}
+  m_Layer: 0
+  m_Name: Level4ElectricTraps
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &220151001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 220151000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 220151003}
+  - {fileID: 220151005}
+  - {fileID: 220151007}
+  - {fileID: 220151009}
+  m_Father: {fileID: 1089913176}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &220151002
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 220151001}
+    m_Modifications:
+    - target: {fileID: 8390481846391698010, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_Name
+      value: ElectricTrap_South
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5.6
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+--- !u!4 &220151003 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+  m_PrefabInstance: {fileID: 220151002}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &220151004
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 220151001}
+    m_Modifications:
+    - target: {fileID: 8390481846391698010, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_Name
+      value: ElectricTrap_West
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -7.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+--- !u!4 &220151005 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+  m_PrefabInstance: {fileID: 220151004}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &220151006
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 220151001}
+    m_Modifications:
+    - target: {fileID: 8390481846391698010, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_Name
+      value: ElectricTrap_East
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.6
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+--- !u!4 &220151007 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+  m_PrefabInstance: {fileID: 220151006}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &220151008
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 220151001}
+    m_Modifications:
+    - target: {fileID: 8390481846391698010, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_Name
+      value: ElectricTrap_North
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+--- !u!4 &220151009 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6953744837921280163, guid: 335487b4f2942cfb9ffde45cdd000542, type: 3}
+  m_PrefabInstance: {fileID: 220151008}
   m_PrefabAsset: {fileID: 0}

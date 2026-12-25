@@ -65,7 +65,7 @@ public static class Level4LibraryPolish
                 "tank_huge","tank_dark","tank_red","tank_blue","crateMetal","barrelRust_top","barrelBlack_top",
                 "fenceYellow","oilSpill_large","oilSpill_small","barricadeMetal","car_black_1","car_blue_1",
                 "car_green_3","car_red_3","car_yellow_1","cone_straight","barrier_red","circle_03"}) GetSprite(key);
-            string[] cues = {"warning","impact","alarm","scan","phase","victory","hurt","ambient","spawn","shot","pickup"};
+            string[] cues = {"warning","impact","alarm","scan","phase","victory","hurt","spawn","shot","pickup"};
             foreach (string cue in cues)
                 if (Resources.Load<AudioClip>("Level4Sounds/" + cue) == null)
                     throw new InvalidOperationException("Missing audio asset: " + cue);

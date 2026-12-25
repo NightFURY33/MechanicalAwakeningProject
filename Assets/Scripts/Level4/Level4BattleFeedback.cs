@@ -27,7 +27,7 @@ public class Level4BattleFeedback : MonoBehaviour
     private CanvasGroup bannerGroup;
     private TextMeshProUGUI heading, detail;
     private readonly List<Image> hitEdges = new List<Image>();
-    private AudioSource audioSource, ambienceSource;
+    private AudioSource audioSource;
     private float nextSpawnCue;
     private PlayerShooting shooting;
     private int previousAmmo;
@@ -61,13 +61,7 @@ public class Level4BattleFeedback : MonoBehaviour
         pickup = LibraryClip("pickup");
         shooting = target != null ? target.GetComponent<PlayerShooting>() : null;
         previousAmmo = shooting != null ? shooting.Ammo : 0;
-        ambienceSource = gameObject.AddComponent<AudioSource>();
-        ambienceSource.playOnAwake = false;
-        ambienceSource.spatialBlend = 0f;
-        ambienceSource.loop = true;
-        ambienceSource.volume = Mathf.Clamp01(cueVolume * .24f);
-        ambienceSource.clip = LibraryClip("ambient");
-        if (enableGeneratedAudio && ambienceSource.clip != null) ambienceSource.Play();
+        // The shared AudioManager owns looping music for this level.
         ready = true;
     }
 
@@ -117,7 +111,6 @@ public class Level4BattleFeedback : MonoBehaviour
     {
         if (victoryStarted) return;
         victoryStarted = true;
-        if (ambienceSource != null) ambienceSource.Stop();
         Banner("CORE COLLAPSE", "Mechanical guardian neutralized", new Color(.5f,1f,.83f), 1.1f);
         Ring(at, 6f, new Color(.5f,1f,.83f), .85f);
         Ring(at, 3f, new Color(1f,.76f,.3f), .55f);
@@ -141,17 +134,8 @@ public class Level4BattleFeedback : MonoBehaviour
         bool paused = Time.timeScale == 0f;
         if (audioSource != null && paused != audioPaused)
         {
-            if (paused)
-            {
-                audioSource.Pause();
-                if (ambienceSource != null) ambienceSource.Pause();
-            }
-            else
-            {
-                audioSource.UnPause();
-                if (ambienceSource != null && !victoryStarted && player != null && !player.IsDead)
-                    ambienceSource.UnPause();
-            }
+            if (paused) audioSource.Pause();
+            else audioSource.UnPause();
             audioPaused = paused;
         }
         if (paused) return;
@@ -358,7 +342,6 @@ public class Level4BattleFeedback : MonoBehaviour
         foreach(GameObject go in effects) if(go!=null) Destroy(go);
         effects.Clear();
         if(audioSource!=null) audioSource.Stop();
-        if(ambienceSource!=null) ambienceSource.Stop();
     }
 
     private void OnEnable()

@@ -302,6 +302,12 @@ public class Level4EncounterDirector : MonoBehaviour
         CurrentStage = LevelStage.Finished;
         StopAllCoroutines();
         reservedSpawns.Clear();
+        // The victory effect lasts 0.95 s. A final step must not turn a win into a loss.
+        foreach (Trap trap in FindObjectsOfType<Trap>())
+        {
+            if (trap.gameObject.scene == gameObject.scene && trap.TryGetComponent(out Collider2D trigger))
+                trigger.enabled = false;
+        }
         // Stop incoming gunfire during the delayed victory sequence.
         foreach (var bullet in FindObjectsOfType<EnemyBullet>())
         {
