@@ -78,7 +78,7 @@ SpriteRenderer:
   m_SortingLayerID: 310612
   m_SortingLayer: 4
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: d2cbdd6c729b43df9040f5ada881ba16, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8b6127271c265a799758af663679e856, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -204,7 +204,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   walkFrames:
-  - {fileID: 21300000, guid: 3cfa913a1dac4a6aabbb62727eafc04c, type: 3}
-  - {fileID: 21300000, guid: 42129cd2ff2e4b53b52ec7374de1ae04, type: 3}
+  - {fileID: 21300000, guid: ab62b952331f5fbb95e7b1a51ebe4b42, type: 3}
+  - {fileID: 21300000, guid: 0acc38c196c3584981e291911edddc42, type: 3}
   framesPerSecond: 8
   aim: {fileID: 0}
