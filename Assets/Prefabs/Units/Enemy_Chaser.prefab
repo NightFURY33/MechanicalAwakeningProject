@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1492650603306923359}
   - component: {fileID: 4595502007350537194}
   - component: {fileID: 7746841551920383034}
+  - component: {fileID: 6139683354273816042}
   m_Layer: 7
   m_Name: Enemy_Chaser
   m_TagString: Enemy
@@ -77,8 +78,8 @@ SpriteRenderer:
   m_SortingLayerID: 310612
   m_SortingLayer: 4
   m_SortingOrder: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 1, g: 0.28, b: 0.15, a: 1}
+  m_Sprite: {fileID: 21300000, guid: d2cbdd6c729b43df9040f5ada881ba16, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -190,3 +191,20 @@ MonoBehaviour:
   speed: 2
   attackInterval: 1
   damage: 1
+--- !u!114 &6139683354273816042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8349934129598630774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c57b9164d34def8ac4c19fccc3b45c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  walkFrames:
+  - {fileID: 21300000, guid: 3cfa913a1dac4a6aabbb62727eafc04c, type: 3}
+  - {fileID: 21300000, guid: 42129cd2ff2e4b53b52ec7374de1ae04, type: 3}
+  framesPerSecond: 8
+  aim: {fileID: 0}
