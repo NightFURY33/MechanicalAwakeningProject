@@ -15,7 +15,9 @@ public class Level4BossController : MonoBehaviour
         Defeated,
         Stopped,
         PhaseTransition,
-        Repositioning
+        Pursuing,
+        SlamWarning,
+        Airborne
     }
 
     [Header("References")]
@@ -48,12 +50,12 @@ public class Level4BossController : MonoBehaviour
     [SerializeField] private float phase2Warning = 1f;
     [SerializeField] private float phase2Cooldown = 1.2f;
 
-    [Header("Phase 2 Mobility - relative to initial boss position")]
-    [SerializeField] private bool enablePhase2Movement = true;
-    [SerializeField] private Vector2[] plazaOffsets = { Vector2.zero, new Vector2(-3f, 0f), new Vector2(3f, 0f) };
-    [Min(.1f)] [SerializeField] private float moveSpeed = 3.2f;
-    [Min(.1f)] [SerializeField] private float moveWarning = .65f;
-    [Min(1)] [SerializeField] private int attacksPerMove = 2;
+    [Header("Pursuit and leap slam")]
+    [Min(.1f)] [SerializeField] float chaseSpeed = 2.8f;
+    [Min(.1f)] [SerializeField] float overdriveSpeed = 4.2f;
+    [Min(1f)] [SerializeField] float leapRange = 8f;
+    [Min(.5f)] [SerializeField] float slamRadius = 2.45f;
+    [Min(.5f)] [SerializeField] float jumpHeight = 3f;
 
     [Header("Visual Effects")]
     [SerializeField]
@@ -76,8 +78,11 @@ public class Level4BossController : MonoBehaviour
 
     private bool battleRunning;
     private int attackIndex;
-    private int phaseTwoAttacks;
-    private Vector2 home;
+    private Vector3 baseScale;
+    private Vector3 launchPoint;
+    private Vector2 footprint;
+    private SpriteRenderer shadow;
+    private bool jumping;
     private Collider2D movementBody;
     private LayerMask moveBlockers;
     private Level4BattleFeedback feedback;
@@ -89,7 +94,8 @@ public class Level4BossController : MonoBehaviour
     {
         BossHealth = GetComponent<Health>();
         movementBody = GetComponent<Collider2D>();
-        home = transform.position;
+        baseScale = transform.localScale;
+        if (movementBody) footprint = movementBody.bounds.size;
         moveBlockers = LayerMask.GetMask("Wall", "Player", "Enemy");
     }
 
@@ -130,8 +136,6 @@ public class Level4BossController : MonoBehaviour
         battleRunning = true;
         IsPhaseTwo = false;
         attackIndex = 0;
-        phaseTwoAttacks = 0;
-
         SetState(BattleState.Waiting);
 
         StartCoroutine(AttackLoop());
@@ -148,52 +152,131 @@ public class Level4BossController : MonoBehaviour
     {
         IsPhaseTwo = true;
         attackIndex = 0;
-        phaseTwoAttacks = 0;
         SetState(BattleState.PhaseTransition);
         PlaySound(phaseChangeSound);
         if (feedback != null) feedback.PhaseShift(transform.position);
         yield return new WaitForSeconds(1.15f);
-        if (battleRunning && enablePhase2Movement) yield return Reposition();
+        if (battleRunning) yield return PursueAndSlam();
     }
 
-    private IEnumerator Reposition()
+    // Follow live movement on the ground, then commit to a fixed landing zone.
+    private IEnumerator PursueAndSlam()
     {
-        if (movementBody == null || plazaOffsets == null || plazaOffsets.Length < 2) yield break;
-        Vector2 start = transform.position;
-        var candidates = new List<Vector2>();
-        foreach (Vector2 offset in plazaOffsets)
-        {
-            Vector2 candidate = home + offset;
-            if (Vector2.Distance(start, candidate) > .5f &&
-                Level4Motion.CanMove(movementBody, candidate, moveBlockers))
-                candidates.Add(candidate);
-        }
-        // Never force a move through a wall or an occupied plaza.
-        if (candidates.Count == 0) yield break;
-        Vector2 destination = candidates[Random.Range(0, candidates.Count)];
-        SetState(BattleState.Repositioning);
-        Level4WarningMarker destinationMarker = Instantiate(circleWarning);
-        float diameter = Mathf.Max(movementBody.bounds.size.x, movementBody.bounds.size.y) + .35f;
-        destinationMarker.Initialize(destination, Vector2.one * diameter, 0f, new Color(1f,.68f,.12f,.42f));
-        activeMarkers.Add(destinationMarker);
-        if (feedback != null) feedback.MovementCue(destination, diameter * .5f);
-        yield return new WaitForSeconds(Mathf.Max(.1f, moveWarning));
-        // The marker is an information cue, not a damaging attack.
-        ClearMarkers();
-        while (battleRunning && Vector2.Distance(transform.position, destination) > .025f)
+        if (!movementBody || !battleRunning) yield break;
+        SetState(BattleState.Pursuing);
+        float speed = IsPhaseTwo ? overdriveSpeed : chaseSpeed;
+        float until = Time.time + (IsPhaseTwo ? 1.15f : 1.45f);
+        while (Time.time < until && battleRunning)
         {
             if (Time.deltaTime <= 0f) { yield return null; continue; }
-            Vector2 next = Vector2.MoveTowards(transform.position, destination, Mathf.Max(.1f, moveSpeed) * Time.deltaTime);
-            if (!Level4Motion.CanMove(movementBody, next, moveBlockers)) break;
-            transform.position = new Vector3(next.x, next.y, transform.position.z);
-            Physics2D.SyncTransforms();
+            Vector2 here = transform.position;
+            Vector2 delta = (Vector2)playerHealth.transform.position - here;
+            if (delta.magnitude <= 2.6f) break;
+            Vector2 step = delta.normalized * (speed * Time.deltaTime);
+            Vector2 next = here + step;
+            if (!Level4Motion.CanMove(movementBody, next, moveBlockers))
+            {
+                // Slide along cover, or jump over it when the approach is blocked.
+                next = here + new Vector2(step.x, 0);
+                if (Mathf.Abs(step.x) < .001f || !Level4Motion.CanMove(movementBody, next, moveBlockers))
+                {
+                    next = here + new Vector2(0, step.y);
+                    if (Mathf.Abs(step.y) < .001f || !Level4Motion.CanMove(movementBody, next, moveBlockers)) break;
+                }
+            }
+            transform.position = next;
             yield return null;
         }
-        if (battleRunning)
+        if (!battleRunning || ShouldEnterPhaseTwo()) yield break;
+
+        launchPoint = transform.position;
+        Vector2 origin = launchPoint;
+        Vector2 target = Vector2.MoveTowards(origin, playerHealth.transform.position, leapRange);
+        Physics2D.SyncTransforms();
+        if (!FindOpenSpot(target, LayerMask.GetMask("Wall"), out Vector2 center)) yield break;
+        SetState(BattleState.SlamWarning);
+        SpawnWarning(circleWarning, center, Vector2.one * (2f * slamRadius));
+        PlaySound(warningSound);
+        if (feedback) feedback.AttackWarning(warningSound == null);
+
+        // Crouch, spring up and drop. The shadow stays on the ground plane.
+        float windup = IsPhaseTwo ? .38f : .6f;
+        jumping = true;
+        for (float t = 0; t < windup; t += Time.deltaTime)
         {
-            SetState(BattleState.Recovering);
-            yield return new WaitForSeconds(.35f);
+            float crouch = t / windup;
+            transform.localScale = Vector3.Scale(baseScale, new Vector3(1f + .13f*crouch, 1f - .22f*crouch, 1));
+            yield return null;
         }
+        movementBody.enabled = false;
+        SetState(BattleState.Airborne);
+        if (!shadow)
+        {
+            shadow = new GameObject("Guardian landing shadow").AddComponent<SpriteRenderer>();
+            shadow.sprite = circleWarning.GetComponent<SpriteRenderer>().sprite;
+            shadow.sortingLayerName = "Characters";
+            shadow.sortingOrder = -1;
+            shadow.color = new Color(0, 0, 0, .48f);
+        }
+        shadow.enabled = true;
+        float duration = IsPhaseTwo ? .65f : .8f;
+        for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+        {
+            float t = elapsed / duration;
+            float height = 4f * t * (1f - t);
+            Vector2 ground = Vector2.Lerp(origin, center, Mathf.SmoothStep(0, 1, t));
+            shadow.transform.position = ground;
+            shadow.transform.localScale = new Vector3(2.3f, 1.1f, 1) *
+                ((1f - .45f * height) / shadow.sprite.bounds.size.x);
+            transform.position = ground + Vector2.up * (height * jumpHeight);
+            transform.localScale = baseScale * (1f + height * .22f);
+            yield return null;
+        }
+
+        // Damage only the announced circle, even if another body occupies the landing.
+        Physics2D.SyncTransforms();
+        Vector2 rest = FindOpenSpot(center, moveBlockers, out Vector2 open) ? open : origin;
+        EndJump(rest);
+        SetState(BattleState.Attacking);
+        ShowImpactEffects();
+        if (feedback) feedback.SlamImpact(center, slamRadius);
+        if (ContainsPlayer(Physics2D.OverlapCircleAll(center, slamRadius, playerLayer))) DamagePlayer();
+        if (!battleRunning) yield break;
+        yield return new WaitForSeconds(impactDuration);
+        ClearMarkers();
+        SetState(BattleState.Recovering);
+        yield return new WaitForSeconds(IsPhaseTwo ? .8f : 1.15f);
+    }
+
+    // Test the full 2.2-unit body. The arc may cross a car, but must finish on free ground.
+    private bool FindOpenSpot(Vector2 target, LayerMask mask, out Vector2 spot)
+    {
+        Vector2 margin = (arenaSize - footprint) * .5f - Vector2.one * .3f;
+        Vector2 start = Vector2.Max(arenaCenter - margin, Vector2.Min(arenaCenter + margin, target));
+        for (int ring = 0; ring <= 6; ring++)
+        {
+            int count = ring == 0 ? 1 : 16;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = i * 2f * Mathf.PI / count;
+                spot = start + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (ring * .6f);
+                Vector2 offset = spot - arenaCenter;
+                if (Mathf.Abs(offset.x) > margin.x || Mathf.Abs(offset.y) > margin.y) continue;
+                if (!Physics2D.OverlapBox(spot, footprint + Vector2.one * .03f, 0, mask)) return true;
+            }
+        }
+        spot = default;
+        return false;
+    }
+
+    private void EndJump(Vector2 point)
+    {
+        jumping = false;
+        transform.position = point;
+        transform.localScale = baseScale;
+        if (shadow) shadow.enabled = false;
+        movementBody.enabled = true;
+        Physics2D.SyncTransforms();
     }
 
     private void SetState(BattleState state)
@@ -209,7 +292,7 @@ public class Level4BossController : MonoBehaviour
 
         if (CurrentState == BattleState.Recovering)
             bossCore.color = Color.white;
-        else if (CurrentState == BattleState.Repositioning)
+        else if (CurrentState == BattleState.Pursuing || CurrentState == BattleState.SlamWarning)
             bossCore.color = new Color(1f,.7f,.15f);
         else
             bossCore.color = IsPhaseTwo
@@ -223,7 +306,8 @@ public class Level4BossController : MonoBehaviour
 
     private IEnumerator AttackLoop()
     {
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(1.6f);
+        if (battleRunning && !ShouldEnterPhaseTwo()) yield return PursueAndSlam();
 
         while (battleRunning &&
                playerHealth != null &&
@@ -271,15 +355,9 @@ public class Level4BossController : MonoBehaviour
             yield return new WaitForSeconds(cooldown);
 
             attackIndex++;
-            if (IsPhaseTwo)
-            {
-                phaseTwoAttacks++;
-                if (enablePhase2Movement && phaseTwoAttacks >= Mathf.Max(1, attacksPerMove))
-                {
-                    phaseTwoAttacks = 0;
-                    yield return Reposition();
-                }
-            }
+            // A leap supplements the rotation. Never cancel a telegraphed attack.
+            if (!ShouldEnterPhaseTwo() && (IsPhaseTwo || attackIndex % 2 == 0))
+                yield return PursueAndSlam();
         }
     }
 
@@ -554,6 +632,9 @@ public class Level4BossController : MonoBehaviour
         battleRunning = false;
 
         StopAllCoroutines();
+        if (jumping) EndJump(launchPoint);
+        if (movementBody) transform.localScale = baseScale;
+        if (shadow) Destroy(shadow.gameObject);
         ClearMarkers();
 
         if (CurrentState != BattleState.Defeated)

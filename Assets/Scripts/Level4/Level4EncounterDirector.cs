@@ -12,6 +12,7 @@ public class Level4EncounterDirector : MonoBehaviour
     public GameObject bossObject, bossCanvas;
     public TMP_Text objectiveText;
     public Health chaserPrefab, fastEnemyPrefab;
+    public EnemyRanged rangedPrefab;
     public Transform[] enemySpawnPoints;
     public Level4Scout scoutPrefab;
     public Transform scoutSpawnPoint;
@@ -45,6 +46,9 @@ public class Level4EncounterDirector : MonoBehaviour
     private Health bossHealth;
     private Level4BossController bossController;
     private Level4Scout scout;
+    private EnemyRanged gunner;
+    private bool gunnerReserved;
+    private float nextGunner;
     private readonly Dictionary<Health, Action> enemies = new Dictionary<Health, Action>();
     private float nextSpawn, nextScout;
     private int spawnMask;
@@ -56,7 +60,7 @@ public class Level4EncounterDirector : MonoBehaviour
     private void Start()
     {
         if (playerHealth == null || bossObject == null || bossCanvas == null ||
-            objectiveText == null || chaserPrefab == null || fastEnemyPrefab == null ||
+            objectiveText == null || chaserPrefab == null || fastEnemyPrefab == null || rangedPrefab == null ||
             enemySpawnPoints == null || enemySpawnPoints.Length == 0 ||
             scoutPrefab == null || scoutSpawnPoint == null || wallLayer.value == 0 ||
             bossObject.activeSelf || bossCanvas.activeSelf)
@@ -128,6 +132,7 @@ public class Level4EncounterDirector : MonoBehaviour
         Vector2 playerPosition = playerHealth.transform.position;
         var clear = new List<Transform>();
         var visible = new List<Transform>();
+        var firingPositions = new List<Transform>();
         var fallback = new List<Transform>();
         Physics2D.SyncTransforms();
         foreach (Transform point in enemySpawnPoints)
@@ -140,16 +145,26 @@ public class Level4EncounterDirector : MonoBehaviour
             fallback.Add(point);
             if (distance > maxSpawnDistance) continue;
             clear.Add(point);
-            if (Physics2D.Linecast(playerPosition, p, wallLayer).collider == null) visible.Add(point);
+            if (Physics2D.Linecast(playerPosition, p, wallLayer).collider != null) continue;
+            visible.Add(point);
+            // Level 3 gunners only back away. They must spawn with a clear shot.
+            if (distance <= rangedPrefab.detectionRange) firingPositions.Add(point);
         }
         // Prefer a clear route: shared EnemyChase has no pathfinding.
         var candidates = visible.Count > 0 ? visible : (clear.Count > 0 ? clear : fallback);
         if (candidates.Count == 0) return;
+        bool ranged = CurrentStage != LevelStage.Scouting && !gunner && !gunnerReserved &&
+                      Time.time >= nextGunner && firingPositions.Count > 0;
+        if (ranged)
+        {
+            candidates = firingPositions;
+            gunnerReserved = true;
+        }
         Transform selected = candidates[UnityEngine.Random.Range(0, candidates.Count)];
         reservedSpawns.Add(selected);
         float wait = Mathf.Max(.2f, enemyArrivalWarning);
         if (feedback != null) feedback.SpawnWarning(selected.position, wait);
-        StartCoroutine(SpawnAfterWarning(selected, wait));
+        StartCoroutine(SpawnAfterWarning(selected, wait, ranged));
     }
 
     private int ActiveEnemyCap()
@@ -163,10 +178,11 @@ public class Level4EncounterDirector : MonoBehaviour
         }
     }
 
-    private IEnumerator SpawnAfterWarning(Transform point, float wait)
+    private IEnumerator SpawnAfterWarning(Transform point, float wait, bool ranged)
     {
         yield return new WaitForSeconds(wait);
         reservedSpawns.Remove(point);
+        if (ranged) gunnerReserved = false;
         if (point == null || playerHealth == null || playerHealth.IsDead || enemies.Count >= ActiveEnemyCap()) yield break;
         Vector3 location = point.position;
         Vector2 playerPosition = playerHealth.transform.position;
@@ -177,8 +193,19 @@ public class Level4EncounterDirector : MonoBehaviour
             yield break;
         float fastChance = CurrentStage == LevelStage.BossFight ?
             (bossController.IsPhaseTwo ? .35f : .15f) : 0f;
-        Health enemy = Instantiate(UnityEngine.Random.value < fastChance ? fastEnemyPrefab : chaserPrefab,
-                                   location, Quaternion.identity);
+        Health enemy;
+        if (ranged && CurrentStage != LevelStage.Scouting &&
+            Vector2.Distance(location, playerPosition) <= rangedPrefab.detectionRange &&
+            !Physics2D.Linecast(location, playerPosition, wallLayer))
+        {
+            gunner = Instantiate(rangedPrefab, location, Quaternion.identity);
+            enemy = gunner.GetComponent<Health>();
+        }
+        else
+        {
+            enemy = Instantiate(UnityEngine.Random.value < fastChance ? fastEnemyPrefab : chaserPrefab,
+                                location, Quaternion.identity);
+        }
         EnemyChase chase = enemy.GetComponent<EnemyChase>();
         if (chase != null) chase.detectionRange = Mathf.Max(chase.detectionRange, maxSpawnDistance + 2f,
             Vector2.Distance(location, playerPosition) + 2f);
@@ -192,6 +219,11 @@ public class Level4EncounterDirector : MonoBehaviour
         if (!enemies.TryGetValue(enemy, out Action handler)) return;
         enemy.Died -= handler;
         enemies.Remove(enemy);
+        if (gunner && enemy.gameObject == gunner.gameObject)
+        {
+            gunner = null;
+            nextGunner = Time.time + 6f;
+        }
         if (CurrentStage != LevelStage.Clearing) return;
         KillCount++;
         if (KillCount >= requiredKills)
@@ -270,6 +302,12 @@ public class Level4EncounterDirector : MonoBehaviour
         CurrentStage = LevelStage.Finished;
         StopAllCoroutines();
         reservedSpawns.Clear();
+        // Stop incoming gunfire during the delayed victory sequence.
+        foreach (var bullet in FindObjectsOfType<EnemyBullet>())
+        {
+            bullet.gameObject.SetActive(false);
+            Destroy(bullet.gameObject);
+        }
         RemoveScout(true);
         foreach (var pair in enemies)
         {
@@ -303,10 +341,13 @@ public class Level4EncounterDirector : MonoBehaviour
                 objectiveText.text = "SIGNAL RECEIVED\nGuardian inbound. Clear the northern plaza.";
                 break;
             case LevelStage.BossFight:
-                if (bossController.CurrentState == Level4BossController.BattleState.Repositioning)
-                    objectiveText.text = "GUARDIAN REPOSITIONING\nAmber marker: movement target, not an attack.";
+                if (bossController.CurrentState == Level4BossController.BattleState.Pursuing)
+                    objectiveText.text = "GUARDIAN IN PURSUIT\nKeep moving. Watch for the landing zone.";
+                else if (bossController.CurrentState == Level4BossController.BattleState.SlamWarning ||
+                         bossController.CurrentState == Level4BossController.BattleState.Airborne)
+                    objectiveText.text = "LEAP SLAM  |  DODGE\nGet outside the red circle before impact!";
                 else if (bossController.CurrentState == Level4BossController.BattleState.PhaseTransition)
-                    objectiveText.text = "OVERDRIVE ACTIVATING\nThe guardian is becoming mobile.";
+                    objectiveText.text = "OVERDRIVE ACTIVATING\nFaster pursuit and consecutive blasts.";
                 else if (bossController.CurrentState == Level4BossController.BattleState.Recovering)
                     objectiveText.text = "CORE OVERHEATED\nUse the recovery window. Watch for reinforcements.";
                 else

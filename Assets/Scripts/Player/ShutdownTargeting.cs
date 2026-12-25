@@ -8,6 +8,9 @@ public class ShutdownTargeting : MonoBehaviour
     [SerializeField, Min(0.5f)] float range = 8f;
     [SerializeField, Min(0.25f)] float radius = 2.2f;
     [SerializeField, Min(1f)] float signalSpeed = 10f;
+    // Optional per-scene exception. All regular robots still shut down immediately.
+    [SerializeField] Health armoredTarget;
+    [SerializeField, Min(1)] int armorDamage = 3;
     public bool SuppressShooting => aiming || blockUntilRelease;
 
     int charges;
@@ -154,7 +157,9 @@ public class ShutdownTargeting : MonoBehaviour
         foreach (Collider2D hit in Physics2D.OverlapCircleAll(position, radius))
         {
             Health health = hit.GetComponentInParent<Health>();
-            if (health && health.CompareTag("Enemy") && affected.Add(health)) health.ShutDownEnemy();
+            if (!health || !health.CompareTag("Enemy") || !affected.Add(health)) continue;
+            if (health == armoredTarget) health.TakeDamage(armorDamage);
+            else health.ShutDownEnemy();
         }
         ClearPulseVisuals();
         pulseRing = MakeRing("Shutdown pulse", out pulseLine);

@@ -110,8 +110,13 @@ public class Level4BossHUD : MonoBehaviour
                     statusText.text = "OVERDRIVE ACTIVATING";
                     break;
 
-                case Level4BossController.BattleState.Repositioning:
-                    statusText.text = "REPOSITIONING";
+                case Level4BossController.BattleState.Pursuing:
+                    statusText.text = "IN PURSUIT";
+                    break;
+
+                case Level4BossController.BattleState.SlamWarning:
+                case Level4BossController.BattleState.Airborne:
+                    statusText.text = "LEAP SLAM";
                     break;
 
                 case Level4BossController.BattleState.Defeated:

@@ -80,15 +80,15 @@ public class Level4BattleFeedback : MonoBehaviour
 
     public void PhaseShift(Vector2 at)
     {
-        Banner("OVERDRIVE", "Mobility unlocked  /  Reinforcements accelerated", new Color(1f,.35f,.22f), 1.8f);
+        Banner("OVERDRIVE", "Faster pursuit  /  Reinforcements accelerated", new Color(1f,.35f,.22f), 1.8f);
         Ring(at, 5f, new Color(1f,.28f,.12f), .95f);
         Cue(phase); Shake(1f,.55f);
     }
 
-    public void MovementCue(Vector2 at, float radius)
+    public void SlamImpact(Vector2 at, float radius)
     {
-        Ring(at, radius, new Color(1f,.72f,.2f), .65f);
-        Cue(scan);
+        Ring(at, radius, new Color(1f, .42f, .08f), .38f);
+        Shake(1f, .32f);
     }
 
     public void ScanStarted() => Cue(scan);

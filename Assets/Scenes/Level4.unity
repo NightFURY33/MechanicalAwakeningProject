@@ -969,7 +969,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7304309905131813786, guid: ee8a40c5e1c8a3d4f8d5e937c8132b24, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 280000402}
   m_SourcePrefab: {fileID: 100100000, guid: ee8a40c5e1c8a3d4f8d5e937c8132b24, type: 3}
 --- !u!1001 &198782981
 PrefabInstance:
@@ -7388,14 +7391,11 @@ MonoBehaviour:
   phase2Threshold: 0.5
   phase2Warning: 1
   phase2Cooldown: 1.2
-  enablePhase2Movement: 1
-  plazaOffsets:
-  - {x: 0, y: 0}
-  - {x: -3, y: 0}
-  - {x: 3, y: 0}
-  moveSpeed: 3.2
-  moveWarning: 0.65
-  attacksPerMove: 2
+  chaseSpeed: 2.8
+  overdriveSpeed: 4.2
+  leapRange: 8
+  slamRadius: 2.45
+  jumpHeight: 3
   warningColor: {r: 1, g: 0.1, b: 0.1, a: 0.35}
   phase1CoreColor: {r: 0, g: 1, b: 1, a: 1}
   phase2CoreColor: {r: 1, g: 0, b: 0, a: 1}
@@ -8086,6 +8086,7 @@ MonoBehaviour:
   objectiveText: {fileID: 1628190813}
   chaserPrefab: {fileID: 6706948188358642470, guid: 77a531afdc8ad2648ac2d42ab96cd183, type: 3}
   fastEnemyPrefab: {fileID: 3852683246544215359, guid: bb57214536d67fe4a94e41ac23c9f8ee, type: 3}
+  rangedPrefab: {fileID: 2702877700867370041, guid: edd7ece15c9e9f040dacba70ffe70003, type: 3}
   enemySpawnPoints:
   - {fileID: 1753132295}
   - {fileID: 2110903933}
@@ -8858,6 +8859,9 @@ Transform:
   - {fileID: 227579038}
   - {fileID: 2113770504}
   - {fileID: 386484040}
+  - {fileID: 220150006}
+  - {fileID: 220150004}
+  - {fileID: 220150002}
   m_Father: {fileID: 1089913176}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1434424962
@@ -13732,3 +13736,116 @@ SceneRoots:
   - {fileID: 615385287}
   - {fileID: 1310840414}
   - {fileID: 644441652}
+--- !u!1 &280000401 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7304309905131813786, guid: ee8a40c5e1c8a3d4f8d5e937c8132b24, type: 3}
+  m_PrefabInstance: {fileID: 187246498}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &280000402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 280000401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbe42aff7e355ae695b016d3dc15e705, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  capacity: 3
+  range: 8
+  radius: 2.2
+  signalSpeed: 10
+  armoredTarget: {fileID: 1149132033}
+  armorDamage: 3
+--- !u!1001 &220150001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1433961815}
+    m_Modifications:
+    - target: {fileID: 4421005547423096615, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_Name
+      value: ShutdownCell_South
+      objectReference: {fileID: 0}
+    - target: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -9
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+--- !u!4 &220150002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+  m_PrefabInstance: {fileID: 220150001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &220150003
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1433961815}
+    m_Modifications:
+    - target: {fileID: 4421005547423096615, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_Name
+      value: ShutdownCell_East
+      objectReference: {fileID: 0}
+    - target: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+--- !u!4 &220150004 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+  m_PrefabInstance: {fileID: 220150003}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &220150005
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1433961815}
+    m_Modifications:
+    - target: {fileID: 4421005547423096615, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_Name
+      value: ShutdownCell_West
+      objectReference: {fileID: 0}
+    - target: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 8
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+--- !u!4 &220150006 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6473322722194985849, guid: 248288c871c99df44a8e664b30e8a6dd, type: 3}
+  m_PrefabInstance: {fileID: 220150005}
+  m_PrefabAsset: {fileID: 0}
