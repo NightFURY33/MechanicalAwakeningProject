@@ -1,6 +1,6 @@
 # Mechanical Awakening - Level 4 - Third-party asset credits
 
-Artist and audio author: Kenney (https://kenney.nl/)
+Kenney folder art and audio author: Kenney (https://kenney.nl/)
 License: Creative Commons Zero 1.0 Universal (CC0-1.0).
 License text: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -20,3 +20,13 @@ Audio acquisition mirror: https://github.com/novincode/atomcut-library/tree/main
 See Asset_Provenance.tsv for each delivered file, original URL, source blob hash, exact processing and delivered SHA-256. Use the author website as the preferred citation for school documentation. The asset pack attribution is retained voluntarily for academic provenance. This credits file does not assert that existing game assets by other team members are CC0.
 
 Note: The author page of Top-down Tanks Redux explicitly marks no generative AI; the other included packs are established existing Kenney library materials. Their distributor/pack licenses were checked. The auto-configuration C# code is not an art or audio asset.
+
+## Mechanical guardian (Level 4)
+
+The team supplied the composite sprite `Assets/Art/Level4/BossApe_Cannon.png` separately from the Kenney folder. The team lead identified these source packs for report section 6.
+
+| Source pack | Creator | Licence |
+| --- | --- | --- |
+| [Tiny Creatures](https://opengameart.org/content/tiny-creatures) | Clint Bellanger | CC0 |
+| [Tiny Factory](https://opengameart.org/content/tiny-factory) | Kenney | CC0 |
+| [Desert Shooter Pack](https://opengameart.org/content/desert-shooter-pack) | Kenney | CC0 |

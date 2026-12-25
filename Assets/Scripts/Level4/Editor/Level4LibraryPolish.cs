@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Only runs when explicitly selected in Edit Mode. All visuals come from Kenney's CC0 packs.
+// Only runs when explicitly selected in Edit Mode. Applies Kenney environment and unit art without replacing the boss.
 public static class Level4LibraryPolish
 {
     private const string ScenePath = "Assets/Scenes/Level4.unity";
@@ -62,7 +62,7 @@ public static class Level4LibraryPolish
             foreach (var key in new[]{"scifiTile_41","road_asphalt01","road_asphalt02","road_asphalt22",
                 "road_asphalt70","road_asphalt90","scifiStructure_04","scifiStructure_07","scifiStructure_08",
                 "scifiStructure_09","scifiStructure_10","scifiStructure_11","scifiStructure_12","scifiStructure_16",
-                "tank_huge","tank_dark","tank_red","tank_blue","crateMetal","barrelRust_top","barrelBlack_top",
+                "tank_dark","tank_red","tank_blue","crateMetal","barrelRust_top","barrelBlack_top",
                 "fenceYellow","oilSpill_large","oilSpill_small","barricadeMetal","car_black_1","car_blue_1",
                 "car_green_3","car_red_3","car_yellow_1","cone_straight","barrier_red","circle_03"}) GetSprite(key);
             string[] cues = {"warning","impact","alarm","scan","phase","victory","hurt","spawn","shot","pickup"};
@@ -121,7 +121,7 @@ public static class Level4LibraryPolish
             }
             Decorate(scene, all);
 
-            Body(director.bossObject,"tank_huge",new Color(.92f,.91f,.90f));
+            // Preserve the dedicated guardian sprite and chest core configured in Level4.unity.
             var boss = director.bossObject.GetComponent<Level4BossController>();
             if (boss != null)
             {
